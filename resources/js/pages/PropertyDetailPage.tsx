@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, ArrowRight, Building2, MapPin, Phone, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Building2, ExternalLink, MapPin, Phone, UserRound } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { publicApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/queryKeys'
@@ -156,6 +156,17 @@ export default function PropertyDetailPage() {
               <small className="text-sm font-medium text-ink-500"> {t('/ month')}</small>
             )}
           </p>
+          {listing.website && (
+            <a
+              href={listing.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-ink-200 px-4 text-center font-semibold hover:bg-ink-50"
+            >
+              {t('Visit property website')}
+              <ExternalLink className="size-4 shrink-0" aria-hidden />
+            </a>
+          )}
           {provider && (
             <>
               <div className="border-t border-ink-100 pt-5">

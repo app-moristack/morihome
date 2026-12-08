@@ -71,6 +71,31 @@ class PropertyListingEntitlementTest extends TestCase
         $this->getJson('/api/v1/properties/search?purpose='.$category)->assertOk()->assertJsonCount(3, 'data');
     }
 
+    #[TestWith(['rental', 'guest_house'])]
+    #[TestWith(['sales', 'studio'])]
+    public function test_common_property_types_and_website_links_are_available_on_public_listings(string $purpose, string $type): void
+    {
+        $provider = Provider::factory()->approved()->create();
+        $this->activate($provider, $purpose.'-plus');
+        $website = 'https://example.com/properties/details';
+        $payload = $this->payload(['purpose' => $purpose, 'property_type' => $type]);
+
+        $this->loginAs($provider->user)->postJson('/api/v1/provider/property-listings', [
+            ...$payload,
+            'website' => 'javascript:alert(1)',
+        ])->assertUnprocessable()->assertJsonValidationErrors('website');
+
+        $slug = $this->postJson('/api/v1/provider/property-listings', [
+            ...$payload,
+            'website' => $website,
+        ])->assertCreated()->assertJsonPath('data.website', $website)->json('data.slug');
+
+        $this->getJson('/api/v1/properties/'.$slug)
+            ->assertOk()->assertJsonPath('data.property_type', $type)->assertJsonPath('data.website', $website);
+        $this->getJson('/api/v1/properties/search?purpose='.$purpose.'&property_type='.$type)
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.slug', $slug);
+    }
+
     public function test_listing_creation_requires_an_active_matching_subscription(): void
     {
         $provider = Provider::factory()->ofType(ProviderType::Agency)->create();

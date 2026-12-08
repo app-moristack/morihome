@@ -1,3 +1,5 @@
+import type { PropertyType } from '@/lib/propertyTypes'
+
 export type ProviderTypeValue = 'individual' | 'agency'
 
 export type SubscriptionCategoryValue = 'services' | 'rental' | 'sales'
@@ -60,10 +62,11 @@ export type PropertyListingImage = {
 }
 
 export type PropertyListing = {
+  website?: string | null
   id: number
   slug: string
   purpose: 'rental' | 'sales'
-  property_type: 'house' | 'apartment' | 'villa' | 'land' | 'commercial' | 'other'
+  property_type: PropertyType
   title: string
   description: string
   price_rupees: number

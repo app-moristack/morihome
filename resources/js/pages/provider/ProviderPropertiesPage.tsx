@@ -17,6 +17,7 @@ import {
   useUploadPropertyImage,
 } from '@/hooks/useProviderQueries'
 import { useToast } from '@/hooks/useToast'
+import { PROPERTY_TYPES } from '@/lib/propertyTypes'
 import { PROPERTY_AMENITIES } from '@/lib/propertyAmenities'
 import type { PropertyListing } from '@/types/api'
 
@@ -27,6 +28,7 @@ type FormState = {
   property_type: string
   title: string
   description: string
+  website: string
   price_rupees: string
   bedrooms: string
   bathrooms: string
@@ -44,6 +46,7 @@ const INITIAL_FORM: FormState = {
   property_type: 'house',
   title: '',
   description: '',
+  website: '',
   price_rupees: '',
   bedrooms: '',
   bathrooms: '',
@@ -155,6 +158,7 @@ export default function ProviderPropertiesPage() {
     createListing.mutate(
       {
         ...form,
+        website: form.website.trim() || null,
         price_rupees: Number(form.price_rupees),
         bedrooms: form.bedrooms ? Number(form.bedrooms) : null,
         bathrooms: form.bathrooms ? Number(form.bathrooms) : null,
@@ -257,7 +261,7 @@ export default function ProviderPropertiesPage() {
             value={form.property_type}
             onChange={(event) => setForm((current) => ({ ...current, property_type: event.target.value }))}
           >
-            {['house', 'apartment', 'villa', 'land', 'commercial', 'other'].map((type) => (
+            {PROPERTY_TYPES.map((type) => (
               <option key={type} value={type}>
                 {enumLabel(type)}
               </option>
@@ -314,6 +318,16 @@ export default function ProviderPropertiesPage() {
               />
             </div>
           </div>
+          <TextField
+            label="Property website"
+            type="url"
+            autoComplete="url"
+            maxLength={2048}
+            placeholder="https://"
+            value={form.website}
+            onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))}
+            wrapperClassName="sm:col-span-2"
+          />
           <fieldset className="sm:col-span-2">
             <legend className="mb-3 text-sm font-bold">{t('Furnishing & amenities')}</legend>
             <div className="grid gap-3 sm:grid-cols-3">

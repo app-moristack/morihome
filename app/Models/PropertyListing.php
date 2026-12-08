@@ -18,6 +18,29 @@ class PropertyListing extends Model
 
     use SoftDeletes;
 
+    public const TYPES = [
+        'house',
+        'apartment',
+        'villa',
+        'studio',
+        'duplex',
+        'townhouse',
+        'penthouse',
+        'bungalow',
+        'guest_house',
+        'hotel',
+        'land',
+        'residential_land',
+        'agricultural_land',
+        'commercial_land',
+        'commercial',
+        'office',
+        'retail',
+        'building',
+        'warehouse',
+        'other',
+    ];
+
     public const AMENITIES = ['parking', 'pool', 'garden', 'balcony', 'air_conditioning', 'security', 'lift', 'pet_friendly'];
 
     protected $fillable = [
@@ -25,6 +48,7 @@ class PropertyListing extends Model
         'property_type',
         'title',
         'description',
+        'website',
         'price_rupees',
         'bedrooms',
         'bathrooms',

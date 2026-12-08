@@ -1,4 +1,4 @@
-import { categoryLabel } from '@/i18n/labels'
+import { categoryLabel, enumLabel } from '@/i18n/labels'
 import { t } from '@/i18n'
 import { useLocale } from '@/hooks/useLocale'
 import { motion } from 'motion/react'
@@ -9,6 +9,7 @@ import { AddressAutocomplete } from './AddressAutocomplete'
 import { SearchModule } from './SearchModule'
 import { Button } from '@/components/ui/Button'
 import { SelectField } from '@/components/ui/Field'
+import { PROPERTY_TYPES, type PropertyType } from '@/lib/propertyTypes'
 import type { SearchFormState } from '@/lib/searchParams'
 import type { ServiceCategory } from '@/types/api'
 import hero from '../../../images/le-morne-mauritius-home-services.webp'
@@ -16,7 +17,7 @@ import heroVideo from '../../../videos/homepage video.mp4'
 
 export type PropertyHeroSearch = {
   purpose: 'rental' | 'sales'
-  propertyType: '' | 'house' | 'apartment' | 'villa' | 'land' | 'commercial' | 'other'
+  propertyType: '' | PropertyType
   location: string
   maxPrice: number | null
 }
@@ -78,7 +79,7 @@ export function SearchHero({
     event.preventDefault()
     onPropertySearch?.({
       purpose: propertyPurpose,
-      propertyType: propertyType as '' | 'house' | 'apartment' | 'villa' | 'land' | 'commercial' | 'other',
+      propertyType,
       location: propertyLocation.trim(),
       maxPrice: propertyMaxPrice ? Number(propertyMaxPrice) : null,
     })
@@ -205,12 +206,11 @@ export function SearchHero({
                 }
               >
                 <option value="">{t('All types')}</option>
-                <option value="house">{t('House')}</option>
-                <option value="apartment">{t('Apartment')}</option>
-                <option value="villa">{t('Villa')}</option>
-                <option value="land">{t('Land')}</option>
-                <option value="commercial">{t('Commercial')}</option>
-                <option value="other">{t('Other')}</option>
+                {PROPERTY_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {enumLabel(type)}
+                  </option>
+                ))}
               </SelectField>
               <AddressAutocomplete
                 label={t('Where in Mauritius?')}

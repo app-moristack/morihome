@@ -59,12 +59,23 @@ describe('PropertyDetailPage', () => {
     expect(publicApi.property).toHaveBeenCalledWith('demo-villa')
     expect(screen.getByText('Spacious family villa.')).toBeInTheDocument()
     expect(screen.getByText('Swimming pool')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Visit property website' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'View profile and other listings' })).toHaveAttribute(
       'href',
       '/providers/demo-agency',
     )
     await userEvent.click(screen.getByRole('button', { name: 'Next photo' }))
     expect(screen.getByRole('img')).toHaveAttribute('src', '/pool.webp')
+  })
+
+  it('opens the property website in a separate tab when a link is provided', async () => {
+    const website = 'https://example.com/properties/demo-villa'
+    vi.spyOn(publicApi, 'property').mockResolvedValue({ ...listing, website })
+    renderPage()
+
+    const link = await screen.findByRole('link', { name: 'Visit property website' })
+    expect(link).toHaveAttribute('href', website)
+    expect(link).toHaveAttribute('target', '_blank')
   })
 
   it('does not offer a link to a non-public lister profile', async () => {

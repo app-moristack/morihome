@@ -17,9 +17,10 @@ class StorePropertyListingRequest extends FormRequest
     {
         return [
             'purpose' => ['required', Rule::in(['rental', 'sales'])],
-            'property_type' => ['required', Rule::in(['house', 'apartment', 'villa', 'land', 'commercial', 'other'])],
+            'property_type' => ['required', Rule::in(PropertyListing::TYPES)],
             'title' => ['required', 'string', 'min:5', 'max:160'],
             'description' => ['required', 'string', 'min:20', 'max:5000'],
+            'website' => ['nullable', 'string', 'max:2048', 'url:http,https'],
             'price_rupees' => ['required', 'integer', 'min:1', 'max:999999999999'],
             'bedrooms' => ['nullable', 'integer', 'min:0', 'max:100'],
             'bathrooms' => ['nullable', 'integer', 'min:0', 'max:100'],

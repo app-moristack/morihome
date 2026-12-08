@@ -1,3 +1,5 @@
+import { enumLabel } from '@/i18n/labels'
+import { PROPERTY_TYPES } from '@/lib/propertyTypes'
 import { t, getFormatLocale } from '@/i18n'
 import { useLocale } from '@/hooks/useLocale'
 import { useEffect, useRef, useState } from 'react'
@@ -112,12 +114,11 @@ export function PropertyFilters({
         onChange={(event) => update({ property_type: event.target.value })}
       >
         <option value="">{t('All types')}</option>
-        <option value="house">{t('House')}</option>
-        <option value="apartment">{t('Apartment')}</option>
-        <option value="villa">{t('Villa')}</option>
-        <option value="land">{t('Land')}</option>
-        <option value="commercial">{t('Commercial')}</option>
-        <option value="other">{t('Other')}</option>
+        {PROPERTY_TYPES.map((type) => (
+          <option key={type} value={type}>
+            {enumLabel(type)}
+          </option>
+        ))}
       </SelectField>
       <TextField
         label={t('Location')}
@@ -163,7 +164,7 @@ export function PropertyFilters({
       <div className="grid grid-cols-2 gap-3">
         <SelectField
           label={t('Bedrooms')}
-          className="min-h-[50px] pl-2.5 pr-8 text-sm"
+          className="min-h-[50px] pr-8 pl-2.5 text-sm"
           value={bedrooms}
           onChange={(event) => update({ bedrooms: event.target.value })}
         >
@@ -176,7 +177,7 @@ export function PropertyFilters({
         </SelectField>
         <SelectField
           label={t('Bathrooms')}
-          className="min-h-[50px] pl-2.5 pr-8 text-sm"
+          className="min-h-[50px] pr-8 pl-2.5 text-sm"
           value={bathrooms}
           onChange={(event) => update({ bathrooms: event.target.value })}
         >

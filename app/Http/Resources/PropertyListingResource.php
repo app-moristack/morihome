@@ -16,6 +16,7 @@ class PropertyListingResource extends JsonResource
             'property_type' => $this->property_type,
             'title' => $this->title,
             'description' => $this->description,
+            'website' => $this->website,
             'price_rupees' => $this->price_rupees,
             'bedrooms' => $this->bedrooms,
             'bathrooms' => $this->bathrooms,

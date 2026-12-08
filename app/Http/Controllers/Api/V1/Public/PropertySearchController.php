@@ -15,7 +15,7 @@ class PropertySearchController extends Controller
     {
         $validated = $request->validate([
             'purpose' => ['sometimes', Rule::in(['rental', 'sales'])],
-            'property_type' => ['sometimes', Rule::in(['house', 'apartment', 'villa', 'land', 'commercial', 'other'])],
+            'property_type' => ['sometimes', Rule::in(PropertyListing::TYPES)],
             'location' => ['sometimes', 'string', 'max:120'],
             'min_price' => ['sometimes', 'integer', 'min:0'],
             'max_price' => [
