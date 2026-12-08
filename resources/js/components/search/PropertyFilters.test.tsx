@@ -26,10 +26,10 @@ describe('reactive property filters', () => {
   it('applies selections immediately and blocks invalid budget ranges', async () => {
     const apply = vi.fn()
     render(<PropertyFilters params={new URLSearchParams('purpose=rental&min_price=50000')} onApply={apply} />)
-    await userEvent.selectOptions(screen.getByLabelText('Maximum budget'), '15000')
+    await userEvent.selectOptions(screen.getByLabelText('Maximum budget', { selector: 'select' }), '15000')
     expect(apply).not.toHaveBeenCalled()
     expect(screen.getByRole('alert')).toHaveTextContent('Maximum budget')
-    await userEvent.selectOptions(screen.getByLabelText('Maximum budget'), '100000')
+    await userEvent.selectOptions(screen.getByLabelText('Maximum budget', { selector: 'select' }), '100000')
     expect(apply).toHaveBeenCalledTimes(1)
     expect((apply.mock.calls[0]![0] as URLSearchParams).get('max_price')).toBe('100000')
   })
@@ -47,6 +47,6 @@ describe('reactive property filters', () => {
       <PropertyFilters params={new URLSearchParams('purpose=sales&location=Albion')} onApply={apply} />,
     )
     expect(screen.getByLabelText('Location')).toHaveValue('Albion')
-    expect(screen.getByLabelText('I am looking for')).toHaveValue('sales')
+    expect(screen.getByLabelText('I am looking for', { selector: 'select' })).toHaveValue('sales')
   })
 })

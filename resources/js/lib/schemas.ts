@@ -61,22 +61,28 @@ const passwordSchema = z
   .regex(/[A-Z]/, 'Include an uppercase letter.')
   .regex(/\d/, 'Include a number.')
 
+const registrationMobileSchema = z
+  .string()
+  .regex(/^5[0-9]{7}$/, 'Enter 8 digits starting with 5, for example 57654231.')
+
 export const accountStepSchema = z.object({
   provider_type: z.enum(['individual', 'agency'], {
     message: 'Choose the kind of professional you are.',
   }),
   name: z.string().trim().min(2, 'Enter your name or business name.').max(120),
-  phone: phoneSchema,
-  whatsapp_phone: optionalPhoneSchema,
-  email: z.string().trim().email('Enter a valid email address.').or(z.literal('')).optional(),
+  phone: registrationMobileSchema,
+  whatsapp_phone: registrationMobileSchema.or(z.literal('')).optional(),
+  email: z.string().trim().email('Enter a valid email address.'),
 })
+
+export const MAX_SERVICE_AREAS = 20
 
 export const locationStepSchema = z.object({
   address: z.string().trim().min(4, 'Enter the address you work from.').max(255),
   locality: z.string().trim().min(2, 'Choose your town or village.').max(120),
   latitude: z.number({ message: 'Pick your location so customers can find you.' }).min(-90).max(90),
   longitude: z.number({ message: 'Pick your location so customers can find you.' }).min(-180).max(180),
-  service_areas: z.array(z.string().trim().min(1)).max(20).optional(),
+  service_areas: z.array(z.string().trim().min(1)).max(MAX_SERVICE_AREAS).optional(),
 })
 
 export const servicesStepSchema = z.object({
@@ -87,7 +93,6 @@ export const servicesStepSchema = z.object({
 export const subscriptionStepSchema = z.object({
   subscription_ids: z
     .array(z.number().int().positive())
-    .min(1, 'Choose at least one subscription.')
     .max(3, 'Choose no more than one subscription from each category.'),
 })
 

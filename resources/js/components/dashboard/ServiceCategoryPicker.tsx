@@ -1,71 +1,137 @@
-import { categoryLabel } from '@/i18n/labels'
-import { t } from '@/i18n'
+import { X } from 'lucide-react'
+import { useId, useState } from 'react'
+import { TextField } from '@/components/ui/Field'
 import { useLocale } from '@/hooks/useLocale'
-import { Skeleton } from '@/components/ui/Skeleton'
 import { useCategories } from '@/hooks/useSearchQueries'
-import { cn } from '@/lib/cn'
+import { t } from '@/i18n'
+import { categoryLabel } from '@/i18n/labels'
+import type { ServiceCategoryTag } from '@/types/api'
 
 type ServiceCategoryPickerProps = {
   selectedIds: number[]
+  savedCategories?: ServiceCategoryTag[]
   onChange: (ids: number[]) => void
   max?: number
 }
 
-export function ServiceCategoryPicker({ selectedIds, onChange, max = 10 }: ServiceCategoryPickerProps) {
+function searchText(value: string): string {
+  return value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+}
+
+export function ServiceCategoryPicker({
+  selectedIds,
+  savedCategories = [],
+  onChange,
+  max = 10,
+}: ServiceCategoryPickerProps) {
   useLocale()
-  const { data: categories = [], isLoading } = useCategories()
+  const { data: categories = [], isLoading, isError } = useCategories()
+  const [query, setQuery] = useState('')
+  const [isOpen, setIsOpen] = useState(false)
+  const inputId = useId()
+  const resultsId = inputId + '-results'
+  const atLimit = selectedIds.length >= max
+  const term = searchText(query)
+  const categoriesById = new Map(
+    [...savedCategories, ...categories].map((category) => [category.id, category]),
+  )
+  const matches =
+    isOpen && !atLimit
+      ? categories.filter(
+          ({ id, name }) =>
+            !selectedIds.includes(id) &&
+            (searchText(categoryLabel(name)).includes(term) || searchText(name).includes(term)),
+        )
+      : []
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-wrap gap-2">
-        {Array.from({ length: 8 }, (_, index) => (
-          <Skeleton key={index} className="h-10 w-28 rounded-full" />
-        ))}
-      </div>
-    )
-  }
-
-  const toggle = (id: number) => {
-    if (selectedIds.includes(id)) {
-      onChange(selectedIds.filter((entry) => entry !== id))
-
-      return
-    }
-
-    if (selectedIds.length < max) {
-      onChange([...selectedIds, id])
-    }
+  function add(id: number) {
+    if (atLimit || selectedIds.includes(id)) return
+    onChange([...selectedIds, id])
+    setQuery('')
+    document.getElementById(inputId)?.focus()
   }
 
   return (
-    <fieldset>
-      <legend className="sr-only">{t('Service categories')}</legend>
-      <div className="flex flex-wrap gap-2">
-        {categories.map((category) => {
-          const isSelected = selectedIds.includes(category.id)
-
-          return (
-            <button
-              key={category.id}
-              type="button"
-              onClick={() => toggle(category.id)}
-              aria-pressed={isSelected}
-              disabled={!isSelected && selectedIds.length >= max}
-              className={cn(
-                'min-h-11 rounded-pill border px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-                isSelected
-                  ? 'border-brand-500 bg-brand-400 text-ink-900'
-                  : 'border-ink-200 text-ink-700 hover:bg-ink-50',
-              )}
-            >
-              {categoryLabel(category.name)}
-            </button>
-          )
-        })}
-      </div>
-      <p className="mt-2 text-sm text-ink-500">
+    <div
+      className="grid gap-2"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false)
+      }}
+    >
+      <TextField
+        id={inputId}
+        label="Search services"
+        type="search"
+        placeholder={t('e.g. Plumber')}
+        value={query}
+        disabled={atLimit}
+        aria-controls={matches.length > 0 ? resultsId : undefined}
+        onFocus={() => setIsOpen(true)}
+        onChange={(event) => {
+          setQuery(event.target.value)
+          setIsOpen(true)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setIsOpen(false)
+          if (event.key !== 'Enter') return
+          event.preventDefault()
+          if (isOpen && matches[0]) add(matches[0].id)
+        }}
+      />
+      {isOpen &&
+        !atLimit &&
+        (matches.length > 0 ? (
+          <ul
+            id={resultsId}
+            aria-label={t('Matching services')}
+            className="max-h-48 overflow-y-auto rounded-xl border border-ink-200 p-1"
+          >
+            {matches.map(({ id, name }) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  className="min-h-11 w-full rounded-lg px-3 text-left text-sm font-semibold hover:bg-ink-50"
+                  onClick={() => add(id)}
+                >
+                  {categoryLabel(name)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p role="status" className="text-sm text-ink-500">
+            {isLoading
+              ? t('Searching…')
+              : isError
+                ? t('Could not load services.')
+                : t('No matching services.')}
+          </p>
+        ))}
+      {selectedIds.length > 0 && (
+        <ul aria-label={t('Selected services')} className="flex flex-wrap gap-2">
+          {selectedIds.map((id) => {
+            const category = categoriesById.get(id)
+            if (!category) return null
+            const name = categoryLabel(category.name)
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  className="inline-flex min-h-9 items-center gap-2 rounded-full bg-brand-100 px-3 text-sm font-semibold hover:bg-brand-200"
+                  aria-label={t('Remove {service}', { service: name })}
+                  onClick={() => onChange(selectedIds.filter((entry) => entry !== id))}
+                >
+                  {name}
+                  <X className="size-4" aria-hidden />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <p className="text-sm text-ink-500">
         {selectedIds.length} {t('of')} {max} {t('selected. The first stays your main trade.')}
       </p>
-    </fieldset>
+    </div>
   )
 }

@@ -10,10 +10,15 @@ class SubscriptionEntitlements
 {
     public function serviceSelectionLimit(User $user): int
     {
-        $membership = $this->activeFor($user, SubscriptionCategory::Services);
+        return $this->forServiceSelection($user)?->subscription->active_item_limit ?? 0;
+    }
+
+    public function forServiceSelection(User $user, bool $lockForUpdate = false): ?SubscriptionUser
+    {
+        $membership = $this->activeFor($user, SubscriptionCategory::Services, $lockForUpdate);
 
         // Pending plans allow profile preparation without activating the subscription.
-        $membership ??= SubscriptionUser::query()
+        return $membership ?? SubscriptionUser::query()
             ->where('user_id', $user->id)
             ->whereNull('starts_at')
             ->whereNull('ends_at')
@@ -21,10 +26,9 @@ class SubscriptionEntitlements
                 ->where('category', SubscriptionCategory::Services->value)
                 ->where('is_active', true))
             ->with('subscription')
+            ->when($lockForUpdate, fn ($query) => $query->lockForUpdate())
             ->latest('id')
             ->first();
-
-        return $membership?->subscription->active_item_limit ?? 0;
     }
 
     public function activeFor(

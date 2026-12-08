@@ -28,7 +28,10 @@ class PropertyListingResource extends JsonResource
             'longitude' => $this->longitude,
             'status' => $this->status,
             'expires_at' => $this->expires_at,
-            'images' => PropertyListingImageResource::collection($this->whenLoaded('images')),
+            'is_publicly_listed' => $this->whenLoaded('membership', fn (): bool => $this->isPubliclyListed()),
+            'images' => PropertyListingImageResource::collection($this->whenLoaded('images', fn () => $this->relationLoaded('provider')
+                ? $this->images->take($this->membership->subscription->photos_per_item_limit)
+                : $this->images)),
             'photo_limit' => $this->whenLoaded(
                 'membership',
                 fn (): ?int => $this->membership->subscription?->photos_per_item_limit,

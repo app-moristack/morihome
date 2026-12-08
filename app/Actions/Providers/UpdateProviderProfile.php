@@ -2,66 +2,32 @@
 
 namespace App\Actions\Providers;
 
-use App\Actions\Moderation\ModerateProvider;
-use App\Enums\ApprovalStatus;
-use App\Enums\ModerationAction;
 use App\Models\Provider;
+use App\Rules\UniqueAccountContact;
 use App\Support\PhoneNumber;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class UpdateProviderProfile
 {
-    public const SENSITIVE_FIELDS = [
-        'provider_type',
-        'name',
-        'phone',
-        'whatsapp_phone',
-        'address',
-        'locality',
-        'latitude',
-        'longitude',
-    ];
-
-    public function __construct(
-        private readonly SyncProviderServiceCategories $syncServiceCategories,
-        private readonly ModerateProvider $moderateProvider,
-    ) {}
+    public function __construct(private readonly SyncProviderServiceCategories $syncServiceCategories) {}
 
     public function handle(Provider $provider, array $input): Provider
     {
-        return DB::transaction(function () use ($provider, $input) {
-            $provider->fill($this->normalizePhones($input));
-            $changedSensitiveFields = array_keys(array_intersect_key($provider->getDirty(), array_flip(self::SENSITIVE_FIELDS)));
-            $provider->save();
+        $update = fn () => DB::transaction(function () use ($provider, $input): Provider {
+            (new UniqueAccountContact($provider->user_id))->ensureAvailable($input);
+            $provider->update($this->normalizePhones($input));
 
             if (array_key_exists('service_categories', $input)) {
-                $before = $provider->serviceCategories()->pluck('service_categories.id')->sort()->values();
                 $this->syncServiceCategories->handle($provider, $input['service_categories']);
-                $after = $provider->serviceCategories()->pluck('service_categories.id')->sort()->values();
-
-                if ($before->toArray() !== $after->toArray()) {
-                    $changedSensitiveFields[] = 'service_categories';
-                }
-            }
-
-            if ($this->requiresReReview($provider, $changedSensitiveFields)) {
-                return $this->moderateProvider->handle(
-                    provider: $provider,
-                    action: ModerationAction::SentBackToReview,
-                    actor: $provider->user,
-                    changedFields: $changedSensitiveFields,
-                );
             }
 
             return $provider->refresh();
         });
-    }
 
-    private function requiresReReview(Provider $provider, array $changedSensitiveFields): bool
-    {
-        return $changedSensitiveFields !== []
-            && $provider->approval_status === ApprovalStatus::Approved
-            && config('morihome.moderation.review_on_sensitive_edit');
+        return array_intersect_key($input, array_flip(['email', 'phone', 'whatsapp_phone'])) === []
+            ? $update()
+            : Cache::lock('account-contact-write', 30)->block(5, $update);
     }
 
     private function normalizePhones(array $input): array

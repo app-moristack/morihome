@@ -18,7 +18,7 @@ describe('PropertySearchPage filters', () => {
     renderWithProviders(<PropertySearchPage />, {
       route: '/properties?purpose=sales&amenities[]=pool&page=2',
     })
-    await userEvent.selectOptions(screen.getByLabelText('Sort by'), 'price_asc')
+    await userEvent.selectOptions(screen.getByLabelText('Sort by', { selector: 'select' }), 'price_asc')
     await waitFor(() =>
       expect(publicApi.searchProperties).toHaveBeenLastCalledWith(
         expect.objectContaining({ sort: 'price_asc', page: 1, purpose: 'sales', amenities: ['pool'] }),
@@ -28,7 +28,7 @@ describe('PropertySearchPage filters', () => {
     expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(screen.getByRole('button', { name: 'Map' }))
     expect(screen.getByRole('button', { name: 'Map' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByLabelText('Sort by')).toHaveValue('price_asc')
+    expect(screen.getByLabelText('Sort by', { selector: 'select' })).toHaveValue('price_asc')
   })
 
   it('initializes the hero from the URL and submits property searches without dropping amenities', async () => {
@@ -39,9 +39,9 @@ describe('PropertySearchPage filters', () => {
     })
     expect(screen.queryByRole('tablist', { name: 'Search category' })).not.toBeInTheDocument()
     const hero = within(screen.getByRole('search', { name: 'Find property in Mauritius' }))
-    expect(hero.getByLabelText('Property type')).toHaveValue('villa')
-    expect(hero.getByLabelText('Maximum budget')).toHaveValue('5000000')
-    await userEvent.selectOptions(hero.getByLabelText('Property type'), 'house')
+    expect(hero.getByLabelText('Property type', { selector: 'select' })).toHaveValue('villa')
+    expect(hero.getByLabelText('Maximum budget', { selector: 'select' })).toHaveValue('5000000')
+    await userEvent.selectOptions(hero.getByLabelText('Property type', { selector: 'select' }), 'house')
     await userEvent.click(hero.getByRole('button', { name: 'Search properties' }))
     await waitFor(() =>
       expect(publicApi.searchProperties).toHaveBeenLastCalledWith(
@@ -66,17 +66,17 @@ describe('PropertySearchPage filters', () => {
       ),
     )
     const hero = within(screen.getByRole('search', { name: 'Find property in Mauritius' }))
-    expect(hero.getByLabelText('I am looking for')).toHaveValue('sales')
-    expect(hero.getByLabelText('Property type')).toHaveValue('house')
+    expect(hero.getByLabelText('I am looking for', { selector: 'select' })).toHaveValue('sales')
+    expect(hero.getByLabelText('Property type', { selector: 'select' })).toHaveValue('house')
   })
 
   it('applies attributes and amenities together and resets pagination', async () => {
     renderWithProviders(<PropertySearchPage />, { route: '/properties?purpose=sales&page=2' })
     await userEvent.click(screen.getByRole('button', { name: 'Filters' }))
-    await userEvent.selectOptions(screen.getByLabelText('Bedrooms'), '3')
-    await userEvent.selectOptions(screen.getByLabelText('Bathrooms'), '2')
+    await userEvent.selectOptions(screen.getByLabelText('Bedrooms', { selector: 'select' }), '3')
+    await userEvent.selectOptions(screen.getByLabelText('Bathrooms', { selector: 'select' }), '2')
     await userEvent.type(screen.getByLabelText('Minimum area (m²)'), '100')
-    await userEvent.selectOptions(screen.getByLabelText('Furnishing'), '0')
+    await userEvent.selectOptions(screen.getByLabelText('Furnishing', { selector: 'select' }), '0')
     await userEvent.click(screen.getByLabelText('Parking'))
     await userEvent.click(screen.getByLabelText('Swimming pool'))
     expect(screen.queryByRole('button', { name: 'Apply filters' })).not.toBeInTheDocument()

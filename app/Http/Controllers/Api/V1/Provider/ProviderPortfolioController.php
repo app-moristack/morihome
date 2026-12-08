@@ -25,6 +25,7 @@ class ProviderPortfolioController extends Controller
     {
         $image = $storeImage->handle(
             provider: $request->user()->provider,
+            serviceCategoryId: $request->integer('service_category_id'),
             file: $request->file('image'),
             caption: $request->validated('caption'),
         );

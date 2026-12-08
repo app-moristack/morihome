@@ -1,3 +1,4 @@
+import { SelectControl } from '@/components/ui/SelectControl'
 import { t, getFormatLocale } from '@/i18n'
 import { useLocale } from '@/hooks/useLocale'
 import { useQuery } from '@tanstack/react-query'
@@ -73,7 +74,7 @@ export default function AdminUsersPage() {
             />
             <button type="submit">{t('Search')}</button>
           </form>
-          <select
+          <SelectControl
             aria-label={t('Filter account type')}
             value={type}
             onChange={(event) => update('type', event.target.value)}
@@ -81,8 +82,8 @@ export default function AdminUsersPage() {
             <option value="">{t('All types')}</option>
             <option value="individual">{t('Individuals')}</option>
             <option value="agency">{t('Businesses')}</option>
-          </select>
-          <select
+          </SelectControl>
+          <SelectControl
             aria-label={t('Filter user status')}
             value={status}
             onChange={(event) => update('status', event.target.value)}
@@ -92,7 +93,7 @@ export default function AdminUsersPage() {
             <option value="pending">{t('Pending verification')}</option>
             <option value="suspended">{t('Suspended')}</option>
             <option value="inactive">{t('Inactive')}</option>
-          </select>
+          </SelectControl>
         </div>
         {isLoading ? (
           <Skeleton className="m-5 h-48" />

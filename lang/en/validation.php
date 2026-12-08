@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'registration_mobile' => 'Enter 8 digits starting with 5, for example 57654231.',
 
     /*
     |--------------------------------------------------------------------------

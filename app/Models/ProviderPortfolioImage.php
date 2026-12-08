@@ -13,6 +13,7 @@ class ProviderPortfolioImage extends Model
 
     protected $fillable = [
         'provider_id',
+        'service_category_id',
         'path',
         'caption',
         'width',
@@ -23,6 +24,7 @@ class ProviderPortfolioImage extends Model
     protected function casts(): array
     {
         return [
+            'service_category_id' => 'integer',
             'width' => 'integer',
             'height' => 'integer',
             'sort_order' => 'integer',

@@ -31,6 +31,7 @@ use App\Http\Controllers\Api\V1\Public\PublicPropertiesController;
 use App\Http\Controllers\Api\V1\Public\PublicProvidersController;
 use App\Http\Controllers\Api\V1\Public\ServiceCategoriesController;
 use App\Http\Controllers\Api\V1\Public\SubscriptionsController;
+use App\Http\Controllers\EmailVerificationController;
 use App\Rest\Controllers\ProvidersController as RestProvidersController;
 use App\Rest\Controllers\ServiceCategoriesController as RestServiceCategoriesController;
 use Illuminate\Support\Facades\Route;
@@ -68,6 +69,8 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+        Route::post('email/verification-notification', [EmailVerificationController::class, 'resend'])
+            ->middleware('throttle:6,1');
         Route::get('user', [CurrentUserController::class, 'show']);
         Route::post('logout', [AuthenticatedSessionController::class, 'destroy']);
         Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:password-change');
@@ -86,6 +89,7 @@ Route::prefix('v1')->group(function () {
             Route::post('subscriptions', [ProviderSubscriptionsController::class, 'store']);
             Route::get('property-listings', [PropertyListingsController::class, 'index']);
             Route::post('property-listings', [PropertyListingsController::class, 'store']);
+            Route::post('property-listings/{propertyListing}/reactivate', [PropertyListingsController::class, 'reactivate']);
             Route::post('property-listings/{propertyListing}/images', [PropertyListingImagesController::class, 'store'])
                 ->middleware('throttle:uploads');
         });
@@ -102,6 +106,8 @@ Route::prefix('v1')->group(function () {
                 ->whereIn('action', ['approved', 'rejected', 'suspended', 'reactivated']);
             Route::get('settings', [PlatformSettingsController::class, 'index']);
             Route::put('settings', [PlatformSettingsController::class, 'update']);
+            Route::get('subscription-packages', [AdminSubscriptionsController::class, 'packages']);
+            Route::patch('subscription-packages/{subscription:id}', [AdminSubscriptionsController::class, 'updatePackage']);
             Route::get('subscriptions', [AdminSubscriptionsController::class, 'index']);
             Route::put('subscriptions/{membership}', [AdminSubscriptionsController::class, 'update']);
 

@@ -16,7 +16,7 @@ class PublicProvidersController extends Controller
             ->where('slug', $slug)
             ->where('approval_status', ApprovalStatus::Approved->value)
             ->where('is_active', true)
-            ->with(['serviceCategories', 'portfolioImages', 'openingHours'])
+            ->with(['publicServiceCategories', 'portfolioImages', 'openingHours'])
             ->first();
 
         if ($provider === null) {

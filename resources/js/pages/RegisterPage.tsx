@@ -1,6 +1,6 @@
 import { t } from '@/i18n'
 import { useLocale } from '@/hooks/useLocale'
-import { BadgeCheck, CircleCheck, CreditCard, MessageCircle, ShieldCheck, UserRound } from 'lucide-react'
+import { BadgeCheck, CreditCard, MessageCircle, ShieldCheck, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ApiError } from '@/api/client'
@@ -85,11 +85,10 @@ export default function RegisterPage() {
         ...draft,
         ...values,
         whatsapp_phone: draft.whatsapp_phone || draft.phone,
-        email: draft.email || undefined,
       } as RegistrationPayload
 
       await register(payload)
-      showToast('Your profile and subscriptions have been created.', 'success')
+      showToast(t('Your profile has been created.'), 'success')
       navigate('/dashboard')
     } catch (error) {
       const message =
@@ -112,26 +111,8 @@ export default function RegisterPage() {
   const subtitle = isBusiness
     ? t("Choose the subscriptions your agency needs and grow with Mauritius' trusted home platform.")
     : providerType === 'individual'
-      ? t('Choose one, two or all three free subscriptions and get discovered across Mauritius.')
+      ? t('Choose the plans you need and get discovered across Mauritius.')
       : t('Start by choosing whether you are registering as an Individual or an Agency.')
-
-  const benefits = isBusiness
-    ? [
-        'One plan per category',
-        'Services Plus or Pro',
-        'Rental Plus or Pro',
-        'Sales Plus or Pro',
-        'Six-month subscriptions',
-        'No free agency plans',
-      ]
-    : [
-        'Services Free',
-        'Rental Free',
-        'Sales Free',
-        'Choose any combination',
-        'One plan per category',
-        'No paid plan required',
-      ]
 
   return (
     <div className={`professional-register-page ${isBusiness ? 'business-register' : ''}`}>
@@ -177,78 +158,46 @@ export default function RegisterPage() {
         </div>
       </section>
 
-      <section className="container-page register-content">
-        <div className="register-form-column">
-          <div className="register-section-heading">
-            <p className="pro-eyebrow">
-              {isBusiness
-                ? t('Agency registration')
-                : providerType === 'individual'
-                  ? t('Individual registration')
-                  : t('Create your account')}
-            </p>
-            <h2>{isBusiness ? t('Tell customers about your agency') : t('Build your MoriHome profile')}</h2>
-            <p>
-              {t(
-                'Complete the four short steps below. Your account and selected plans are created together.',
-              )}
-            </p>
-          </div>
-          <StepIndicator labels={STEP_LABELS} activeIndex={step} />
-          <div className="card register-form-card">
-            {step === 0 ? <AccountStep defaultValues={draft} onSubmit={handleAccount} /> : null}
-            {step === 1 ? (
-              <LocationStep defaultValues={draft} onSubmit={handleLocation} onBack={goBack} />
-            ) : null}
-            {step === 2 ? (
-              <SubscriptionStep
-                defaultValues={draft}
-                providerType={providerType as ProviderTypeValue}
-                onSubmit={handleSubscriptions}
-                onBack={goBack}
-              />
-            ) : null}
-            {step === 3 ? (
-              <CredentialsStep
-                onSubmit={handleSubmit}
-                onBack={goBack}
-                isSubmitting={isSubmitting}
-                error={submissionError}
-              />
-            ) : null}
-          </div>
-          {step === 0 ? (
-            <p className="register-login">
-              {t('Already registered?')} <Link to="/login">{t('Sign in')}</Link>
-            </p>
+      <section className="container-page register-content max-w-3xl">
+        <div className="register-section-heading">
+          <p className="pro-eyebrow">
+            {isBusiness
+              ? t('Agency registration')
+              : providerType === 'individual'
+                ? t('Individual registration')
+                : t('Create your account')}
+          </p>
+          <h2>{isBusiness ? t('Tell customers about your agency') : t('Build your MoriHome profile')}</h2>
+          <p>{t('Create your profile in four steps. You can choose an offer later.')}</p>
+        </div>
+        <StepIndicator labels={STEP_LABELS} activeIndex={step} />
+        <div className="card register-form-card">
+          {step === 0 ? <AccountStep defaultValues={draft} onSubmit={handleAccount} /> : null}
+          {step === 1 ? (
+            <LocationStep defaultValues={draft} onSubmit={handleLocation} onBack={goBack} />
+          ) : null}
+          {step === 2 ? (
+            <SubscriptionStep
+              defaultValues={draft}
+              providerType={providerType as ProviderTypeValue}
+              onSubmit={handleSubscriptions}
+              onBack={goBack}
+            />
+          ) : null}
+          {step === 3 ? (
+            <CredentialsStep
+              onSubmit={handleSubmit}
+              onBack={goBack}
+              isSubmitting={isSubmitting}
+              error={submissionError}
+            />
           ) : null}
         </div>
-
-        <aside className="register-benefits-card">
-          <span className="pro-plan-icon">
-            <CircleCheck aria-hidden />
-          </span>
-          <h2>{isBusiness ? t('Flexible agency subscriptions') : t('Free plans for individuals')}</h2>
-          <p>
-            {isBusiness
-              ? t('Choose Plus or Pro independently for Services, Rental and Sales.')
-              : t('Select one, two or all three free category plans.')}
+        {step === 0 ? (
+          <p className="register-login">
+            {t('Already registered?')} <Link to="/login">{t('Sign in')}</Link>
           </p>
-          <ul>
-            {benefits.map((benefit) => (
-              <li key={benefit}>
-                <CircleCheck aria-hidden /> {t(benefit)}
-              </li>
-            ))}
-          </ul>
-          <div className="register-review-note">
-            <ShieldCheck aria-hidden />
-            <p>
-              <strong>{t('Profiles are reviewed')}</strong>
-              {t('Your profile becomes public after our team approves it.')}
-            </p>
-          </div>
-        </aside>
+        ) : null}
       </section>
     </div>
   )

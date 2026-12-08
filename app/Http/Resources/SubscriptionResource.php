@@ -38,6 +38,7 @@ class SubscriptionResource extends JsonResource
                     'ends_at' => $membership->ends_at,
                     'state' => $membership->state(),
                     'approved_at' => $membership->approved_at,
+                    'requested_price_rupees' => $membership->requested_price_rupees,
                 ];
             }),
         ];

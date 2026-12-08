@@ -2,8 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\SubscriptionCategory;
+use App\Models\ProviderPortfolioImage;
+use App\Support\SubscriptionEntitlements;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Collection;
 
 class PublicProviderResource extends JsonResource
 {
@@ -40,9 +44,38 @@ class PublicProviderResource extends JsonResource
             'is_verified' => $this->is_verified,
             'is_featured' => $this->is_featured,
             'approved_at' => $this->approved_at?->toDateString(),
-            'service_categories' => ServiceCategoryResource::collection($this->whenLoaded('serviceCategories')),
-            'portfolio_images' => PortfolioImageResource::collection($this->whenLoaded('portfolioImages')),
+            'service_categories' => ServiceCategoryResource::collection($this->whenLoaded('publicServiceCategories')),
+            'portfolio_images' => PortfolioImageResource::collection($this->whenLoaded('portfolioImages', fn () => $this->visiblePortfolioImages())),
             'opening_hours' => OpeningHourResource::collection($this->whenLoaded('openingHours')),
         ];
+    }
+
+    /** @return Collection<int, ProviderPortfolioImage> */
+    private function visiblePortfolioImages(): Collection
+    {
+        if ($this->portfolioImages->every(fn (ProviderPortfolioImage $image) => $image->service_category_id === null)) {
+            return $this->portfolioImages;
+        }
+
+        $membership = app(SubscriptionEntitlements::class)->activeFor($this->user, SubscriptionCategory::Services);
+        $limit = $membership?->subscription->photos_per_item_limit ?? 0;
+        $categories = $this->publicServiceCategories->where('is_active', true)->modelKeys();
+        $shown = [];
+
+        return $this->portfolioImages->filter(function (ProviderPortfolioImage $image) use ($categories, $limit, &$shown): bool {
+            $category = $image->service_category_id;
+
+            if ($category === null) {
+                return true;
+            }
+
+            if (! in_array($category, $categories, true) || ($shown[$category] ?? 0) >= $limit) {
+                return false;
+            }
+
+            $shown[$category] = ($shown[$category] ?? 0) + 1;
+
+            return true;
+        })->values();
     }
 }

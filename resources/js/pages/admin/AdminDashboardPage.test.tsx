@@ -89,7 +89,7 @@ describe('Admin dashboard', () => {
       'href',
       '/admin/categories?edit=3',
     )
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Dashboard period' }), '7')
+    await userEvent.selectOptions(screen.getByLabelText('Dashboard period', { selector: 'select' }), '7')
     await waitFor(() => expect(query).toHaveBeenCalledWith(7))
     await userEvent.click(screen.getByRole('button', { name: 'Notifications: 1 pending reviews' }))
     expect(screen.getByText('1 provider profiles are waiting for review.')).toBeInTheDocument()

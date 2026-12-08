@@ -77,7 +77,10 @@ describe('Contact page', () => {
 
     await userEvent.type(screen.getByLabelText('Your name'), 'Alex Martin')
     await userEvent.type(screen.getByLabelText('Your email address'), 'alex@example.com')
-    await userEvent.selectOptions(screen.getByLabelText('Subject'), 'Profile or listing support')
+    await userEvent.selectOptions(
+      screen.getByLabelText('Subject', { selector: 'select' }),
+      'Profile or listing support',
+    )
     await userEvent.type(screen.getByLabelText('Your message'), 'Please help with my listing.')
     await userEvent.click(screen.getByRole('button', { name: 'Send Message' }))
 

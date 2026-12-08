@@ -1,3 +1,4 @@
+import { SelectControl } from '@/components/ui/SelectControl'
 import { categoryLabel, enumLabel } from '@/i18n/labels'
 import { t } from '@/i18n'
 import { useLocale } from '@/hooks/useLocale'
@@ -65,7 +66,7 @@ export function SearchFilters({ state, onChange, onClose }: SearchFiltersProps) 
 
       <fieldset>
         <legend className="mb-2 text-xs font-bold">{t('Service category')}</legend>
-        <select
+        <SelectControl
           value={state.categoryId ?? ''}
           onChange={(event) =>
             onChange({
@@ -83,7 +84,7 @@ export function SearchFilters({ state, onChange, onClose }: SearchFiltersProps) 
               {categoryLabel(category.name)}
             </option>
           ))}
-        </select>
+        </SelectControl>
         <div className="mt-2 flex max-h-64 flex-col overflow-y-auto pr-1">
           {categories.map((category) => {
             const Icon = resolveCategoryIcon(category.icon)

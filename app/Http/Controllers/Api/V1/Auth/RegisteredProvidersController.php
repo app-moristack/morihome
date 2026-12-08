@@ -11,6 +11,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class RegisteredProvidersController extends Controller
 {
@@ -23,7 +24,11 @@ class RegisteredProvidersController extends Controller
     {
         $provider = $registerProvider->handle($request->validated());
 
-        event(new Registered($provider->user));
+        try {
+            event(new Registered($provider->user));
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+        }
         Auth::login($provider->user);
         $request->session()->regenerate();
 

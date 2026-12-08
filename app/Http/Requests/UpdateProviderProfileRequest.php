@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\ProviderType;
+use App\Rules\UniqueAccountContact;
 use App\Rules\ValidPhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -16,13 +17,15 @@ class UpdateProviderProfileRequest extends FormRequest
 
     public function rules(): array
     {
+        $uniqueContact = new UniqueAccountContact($this->user()->id);
+
         return [
             'provider_type' => ['sometimes', Rule::enum(ProviderType::class)],
             'name' => ['sometimes', 'string', 'min:2', 'max:120'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'phone' => ['sometimes', 'string', 'max:20', new ValidPhoneNumber],
-            'whatsapp_phone' => ['nullable', 'string', 'max:20', new ValidPhoneNumber],
-            'email' => ['nullable', 'email:rfc', 'max:180'],
+            'phone' => ['sometimes', 'string', 'max:20', new ValidPhoneNumber, $uniqueContact],
+            'whatsapp_phone' => ['nullable', 'string', 'max:20', new ValidPhoneNumber, $uniqueContact],
+            'email' => ['nullable', 'email:rfc', 'max:180', $uniqueContact],
             'website' => ['nullable', 'url:http,https', 'max:180'],
             'social_links' => ['nullable', 'array'],
             'social_links.*' => ['url:http,https', 'max:180'],

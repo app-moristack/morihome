@@ -138,48 +138,6 @@
   color: #526078;
   font-size: clamp(16px, 1.6vw, 21px);
 }
-.login-account-types {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 34px;
-}
-.login-account-types label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 20px 16px;
-  border: 1px solid #e2e7ee;
-  border-radius: 12px;
-  background: #f8fafc;
-  cursor: pointer;
-}
-.login-account-types label.is-selected {
-  border-color: #efb500;
-  background: #fffbeb;
-}
-.login-account-types label:focus-within {
-  outline: 3px solid #f9d35f;
-  outline-offset: 3px;
-}
-.login-account-types svg {
-  width: 30px;
-  height: 30px;
-  flex: none;
-}
-.login-account-types strong,
-.login-account-types small {
-  display: block;
-}
-.login-account-types strong {
-  font-size: 17px;
-  font-weight: 750;
-}
-.login-account-types small {
-  margin-top: 4px;
-  font-size: 10px;
-  color: #526078;
-}
 .login-form {
   display: flex;
   flex-direction: column;
@@ -286,15 +244,6 @@
 .dark .login-home {
   color: #bcc8da;
 }
-.dark .login-account-types label {
-  background: #202c3c;
-  border-color: #415067;
-}
-.dark .login-account-types label.is-selected {
-  background: #3c3522;
-  border-color: #ffc600;
-}
-.dark .login-account-types small,
 .dark .login-security p {
   color: #bcc8da;
 }
@@ -318,10 +267,6 @@
   }
   .login-story {
     padding: 36px 28px;
-  }
-  .login-account-types label {
-    padding: 16px 10px;
-    gap: 8px;
   }
   .login-signup {
     gap: 12px;
@@ -371,9 +316,6 @@
   }
   .login-signup {
     justify-content: space-between;
-  }
-  .login-account-types {
-    margin-top: 26px;
   }
 }
 .login-story .brand-mark,

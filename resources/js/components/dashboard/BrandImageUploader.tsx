@@ -44,63 +44,61 @@ export function BrandImageUploader({ provider }: BrandImageUploaderProps) {
 
   return (
     <section className="card overflow-hidden">
-      <div className="relative h-32 bg-ink-900 sm:h-40">
+      <div className="aspect-3/1 min-h-28 overflow-hidden bg-ink-900">
         {provider.cover_url ? (
           <img src={provider.cover_url} alt="" className="size-full object-cover" />
         ) : (
           <div className="size-full bg-gradient-to-br from-ink-900 to-ink-700" aria-hidden />
         )}
-
-        <Button
-          size="sm"
-          variant="secondary"
-          className="absolute right-3 bottom-3"
-          isLoading={busyKind === 'cover'}
-          leadingIcon={<ImagePlus className="size-4" />}
-          onClick={() => coverInput.current?.click()}
-        >
-          {t('Cover')}
-        </Button>
-        <input
-          ref={coverInput}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="sr-only"
-          onChange={(event) => handleFile('cover', event.target.files?.[0])}
-          aria-label={t('Upload a cover image')}
-        />
       </div>
 
-      <div className="flex items-center gap-4 p-5">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-4 sm:gap-4 sm:p-5">
         {provider.logo_url ? (
           <img
             src={provider.logo_url}
             alt={t('Your logo')}
-            width={72}
-            height={72}
-            className="-mt-12 size-18 rounded-2xl border-4 border-surface bg-surface object-cover shadow-sm"
+            width={64}
+            height={64}
+            className="size-16 rounded-2xl border-4 border-surface bg-surface object-cover shadow-sm"
           />
         ) : (
-          <div className="-mt-12 grid size-18 place-items-center rounded-2xl border-4 border-surface bg-ink-100 text-ink-400">
+          <div className="grid size-16 place-items-center rounded-2xl border-4 border-surface bg-ink-100 text-ink-400">
             <ImagePlus className="size-6" aria-hidden />
           </div>
         )}
 
-        <div className="flex-1">
+        <div className="min-w-0">
           <p className="text-sm font-bold text-ink-900">{t('Logo & cover')}</p>
           <p className="text-xs leading-relaxed text-ink-500">
             {t('Images are resized on your phone before upload, so they stay light on data.')}
           </p>
         </div>
 
-        <Button
-          size="sm"
-          variant="ghost"
-          isLoading={busyKind === 'logo'}
-          onClick={() => logoInput.current?.click()}
-        >
-          {t('Change logo')}
-        </Button>
+        <div className="col-span-2 flex flex-wrap gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="border border-ink-200"
+            isLoading={busyKind === 'logo'}
+            disabled={busyKind !== null}
+            onClick={() => logoInput.current?.click()}
+          >
+            {t('Change logo')}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="border border-ink-200"
+            isLoading={busyKind === 'cover'}
+            disabled={busyKind !== null}
+            leadingIcon={<ImagePlus className="size-4" aria-hidden />}
+            onClick={() => coverInput.current?.click()}
+          >
+            {t('Cover')}
+          </Button>
+        </div>
         <input
           ref={logoInput}
           type="file"
@@ -108,6 +106,14 @@ export function BrandImageUploader({ provider }: BrandImageUploaderProps) {
           className="sr-only"
           onChange={(event) => handleFile('logo', event.target.files?.[0])}
           aria-label={t('Upload a logo')}
+        />
+        <input
+          ref={coverInput}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          onChange={(event) => handleFile('cover', event.target.files?.[0])}
+          aria-label={t('Upload a cover image')}
         />
       </div>
     </section>

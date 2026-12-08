@@ -56,7 +56,7 @@ class Subscription extends Model
     {
         return $this->belongsToMany(User::class)
             ->using(SubscriptionUser::class)
-            ->withPivot(['id', 'starts_at', 'ends_at', 'approved_by', 'approved_at'])
+            ->withPivot(['id', 'starts_at', 'ends_at', 'approved_by', 'approved_at', 'requested_price_rupees'])
             ->withTimestamps();
     }
 }

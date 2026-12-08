@@ -33,7 +33,7 @@ class RegisterProviderRequest extends RegisterAccountRequest
             'service_areas.*' => ['string', 'max:120'],
             'service_categories' => ['sometimes', 'array'],
             'service_categories.*' => ['integer', Rule::exists('service_categories', 'id')->where('is_active', true)],
-            'subscription_ids' => ['required', 'array', 'min:1', 'max:3'],
+            'subscription_ids' => ['sometimes', 'array', 'max:3'],
             'subscription_ids.*' => [
                 'integer',
                 'distinct',
@@ -51,8 +51,13 @@ class RegisterProviderRequest extends RegisterAccountRequest
                     return;
                 }
 
+                $subscriptionIds = $this->input('subscription_ids', []);
+                if ($subscriptionIds === []) {
+                    return;
+                }
+
                 $subscriptions = Subscription::query()
-                    ->whereKey($this->input('subscription_ids'))
+                    ->whereKey($subscriptionIds)
                     ->get();
 
                 if ($subscriptions->map(
@@ -64,20 +69,9 @@ class RegisterProviderRequest extends RegisterAccountRequest
                     );
                 }
 
-                $isIndividual = $this->string('provider_type')->toString() === ProviderType::Individual->value;
-                $hasIneligiblePlan = $subscriptions->contains(
-                    fn (Subscription $subscription): bool => $isIndividual
-                        ? $subscription->tier !== SubscriptionTier::Free
-                        : $subscription->tier === SubscriptionTier::Free,
-                );
-
-                if ($hasIneligiblePlan) {
-                    $validator->errors()->add(
-                        'subscription_ids',
-                        $isIndividual
-                            ? __('messages.individual_free')
-                            : __('messages.agency_paid'),
-                    );
+                if ($this->string('provider_type')->toString() === ProviderType::Agency->value
+                    && $subscriptions->contains(fn (Subscription $subscription): bool => $subscription->tier === SubscriptionTier::Free)) {
+                    $validator->errors()->add('subscription_ids', __('messages.agency_paid'));
                 }
             },
         ];

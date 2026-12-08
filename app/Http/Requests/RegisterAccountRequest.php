@@ -3,8 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\ProviderType;
-use App\Rules\ValidPhoneNumber;
-use App\Support\PhoneNumber;
+use App\Rules\UniqueAccountContact;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -26,20 +25,30 @@ class RegisterAccountRequest extends FormRequest
      */
     public function rules(): array
     {
+        $uniqueContact = new UniqueAccountContact;
+        $mobileFormat = 'regex:/\A5[0-9]{7}\z/';
+
         return [
             'provider_type' => ['required', Rule::enum(ProviderType::class)],
             'name' => ['required', 'string', 'min:2', 'max:120'],
-            'phone' => ['required', 'string', 'max:20', new ValidPhoneNumber, Rule::unique('users', 'phone')],
-            'whatsapp_phone' => ['nullable', 'string', 'max:20', new ValidPhoneNumber],
-            'email' => ['nullable', 'email:rfc', 'max:180', Rule::unique('users', 'email')],
+            'phone' => ['bail', 'required', 'string', $mobileFormat, $uniqueContact],
+            'whatsapp_phone' => ['bail', 'nullable', 'string', $mobileFormat, $uniqueContact],
+            'email' => ['bail', 'required', 'email:rfc', 'max:180', $uniqueContact],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'phone.regex' => __('validation.registration_mobile'),
+            'whatsapp_phone.regex' => __('validation.registration_mobile'),
         ];
     }
 
     protected function prepareForValidation(): void
     {
         $this->merge(array_filter([
-            'phone' => PhoneNumber::tryParse($this->input('phone'))?->e164,
-            'whatsapp_phone' => PhoneNumber::tryParse($this->input('whatsapp_phone'))?->e164,
+            'email' => is_string($this->input('email')) ? mb_strtolower(trim($this->input('email'))) : null,
         ]));
     }
 }

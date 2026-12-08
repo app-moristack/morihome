@@ -139,10 +139,6 @@
   ],
   "Change logo": ["Changer le logo", "Sanz logo"],
   "Upload a logo": ["Ajouter un logo", "Azout enn logo"],
-  "Saved. Your profile is back in review because you changed key details.": [
-    "Enregistré. Votre profil sera revérifié, car vous avez modifié des informations essentielles.",
-    "Finn anrezistre. Nou pou reverifye ou profil parski ou finn sanz bann detay inportan."
-  ],
   "Your profile has been saved.": ["Votre profil a été enregistré.", "Ou profil finn anrezistre."],
   "We could not save your profile.": [
     "Impossible d’enregistrer votre profil.",
@@ -452,6 +448,10 @@
   "Send your proof of payment on WhatsApp to": [
     "Envoyez votre preuve de paiement sur WhatsApp au",
     "Avoy ou prev peyman lor WhatsApp lor"
+  ],
+  "Include your account email and the services and plans you requested in the message.": [
+    "Indiquez dans le message l’adresse e-mail de votre compte ainsi que les services et les offres demandés.",
+    "Met ladres imel ou kont ek bann servis ek plan ki ou finn demande dan mesaz-la."
   ],
   "An admin will verify the payment, set the start and end dates, and activate the subscription.": [
     "Un administrateur vérifiera le paiement, fixera les dates de début et de fin et activera l’abonnement.",
@@ -913,10 +913,6 @@
   ],
   "Add your first photo": ["Ajouter votre première photo", "Azout ou premie foto"],
   "Photo removed.": ["Photo supprimée.", "Foto finn retire."],
-  "Changing your name, phone, location or services sends an approved profile back for a quick re-check before it is public again.": [
-    "Toute modification de votre nom, téléphone, localisation ou de vos services entraîne une nouvelle vérification du profil avant sa remise en ligne.",
-    "Si ou sanz ou nom, telefonn, landrwa ouswa servis, nou bizin reverifye ou profil avan li revinn piblik."
-  ],
   "Loading your profile": ["Chargement de votre profil", "Pe sarz ou profil"],
   "We could not load your profile": [
     "Impossible de charger votre profil",

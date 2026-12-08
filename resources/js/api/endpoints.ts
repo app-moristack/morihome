@@ -100,7 +100,7 @@ export type RegistrationPayload = {
   name: string
   phone: string
   whatsapp_phone?: string
-  email?: string
+  email: string
   password: string
   password_confirmation: string
   description?: string
@@ -110,7 +110,7 @@ export type RegistrationPayload = {
   longitude: number
   service_areas?: string[]
   service_categories?: number[]
-  subscription_ids: number[]
+  subscription_ids?: number[]
   accepts_terms: boolean
 }
 
@@ -170,9 +170,10 @@ export const providerApi = {
   portfolio: () =>
     apiRequest<Envelope<PortfolioImage[]>>('/provider/portfolio').then((response) => response.data),
 
-  uploadPortfolioImage: (file: File, caption?: string) => {
+  uploadPortfolioImage: (file: File, serviceCategoryId: number, caption?: string) => {
     const body = new FormData()
     body.append('image', file)
+    body.append('service_category_id', String(serviceCategoryId))
 
     if (caption) {
       body.append('caption', caption)
@@ -215,6 +216,11 @@ export const providerApi = {
     apiRequest<Envelope<PropertyListing>>('/provider/property-listings', {
       method: 'POST',
       body: payload,
+    }).then((response) => response.data),
+
+  reactivatePropertyListing: (slug: string) =>
+    apiRequest<Envelope<PropertyListing>>('/provider/property-listings/' + slug + '/reactivate', {
+      method: 'POST',
     }).then((response) => response.data),
 
   uploadPropertyImage: (slug: string, file: File) => {
@@ -275,6 +281,15 @@ export const adminApi = {
       method: id ? 'PUT' : 'POST',
       body: attributes,
     }),
+
+  subscriptionPackages: () =>
+    apiRequest<Envelope<Subscription[]>>('/admin/subscription-packages').then((response) => response.data),
+
+  updateSubscriptionPackage: (id: number, changes: Record<string, string | number | boolean>) =>
+    apiRequest<Envelope<Subscription>>(`/admin/subscription-packages/${id}`, {
+      method: 'PATCH',
+      body: changes,
+    }).then((response) => response.data),
 
   subscriptions: (params: { state?: string; term?: string; page?: number }) =>
     apiRequest<Paginated<SubscriptionMembership>>(`/admin/subscriptions?${buildQueryString(params)}`),

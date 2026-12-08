@@ -1,3 +1,4 @@
+import { SelectControl } from '@/components/ui/SelectControl'
 import { t } from '@/i18n'
 import { useLocale } from '@/hooks/useLocale'
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher'
@@ -12,6 +13,7 @@ import {
   LogOut,
   Menu,
   Search,
+  ShieldCheck,
   Users,
   X,
 } from 'lucide-react'
@@ -105,6 +107,15 @@ export function AdminLayout() {
             ))}
           </div>
           <Link
+            to="/admin/providers"
+            className={pathname.startsWith('/admin/providers') ? 'is-active' : ''}
+            aria-current={pathname === '/admin/providers' ? 'page' : undefined}
+            onClick={() => setSidebarOpen(false)}
+          >
+            <ShieldCheck size={18} aria-hidden />
+            {t('Provider review queue')}
+          </Link>
+          <Link
             to="/admin/categories"
             className={pathname === '/admin/categories' ? 'is-active' : ''}
             aria-current={pathname === '/admin/categories' ? 'page' : undefined}
@@ -156,14 +167,14 @@ export function AdminLayout() {
               value={term}
               onChange={(event) => setTerm(event.target.value)}
             />
-            <select
+            <SelectControl
               aria-label={t('Search in')}
               value={scope}
               onChange={(event) => setScope(event.target.value)}
             >
               <option value="users">{t('Users')}</option>
               <option value="categories">{t('Categories')}</option>
-            </select>
+            </SelectControl>
             <button type="submit" className="sr-only">
               {t('Search')}
             </button>

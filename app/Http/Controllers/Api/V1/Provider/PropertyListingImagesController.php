@@ -29,7 +29,7 @@ class PropertyListingImagesController extends Controller
                 lockForUpdate: true,
             );
 
-            if ($membership === null) {
+            if ($membership === null || $propertyListing->refresh()->subscription_user_id !== $membership->id) {
                 throw ValidationException::withMessages([
                     'image' => __('messages.photo_subscription'),
                 ]);

@@ -61,7 +61,23 @@ class PropertyListing extends Model
             ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>=', now()))
             ->whereHas('membership', fn (Builder $query) => $query
                 ->where('starts_at', '<=', now())
-                ->where('ends_at', '>=', now()));
+                ->where('ends_at', '>=', now())
+                ->whereHas('subscription', fn (Builder $query) => $query->where('is_active', true)));
+    }
+
+    public function scopeUsingSlots(Builder $query, SubscriptionUser $membership): Builder
+    {
+        return $query->where('subscription_user_id', $membership->id)
+            ->whereIn('status', ['draft', 'published'])
+            ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>=', now()));
+    }
+
+    public function isPubliclyListed(): bool
+    {
+        return $this->status === 'published'
+            && ($this->expires_at === null || $this->expires_at->greaterThanOrEqualTo(now()))
+            && $this->membership?->isActive()
+            && $this->membership->subscription->is_active;
     }
 
     public function provider(): BelongsTo

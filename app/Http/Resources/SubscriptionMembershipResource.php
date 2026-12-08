@@ -16,6 +16,7 @@ class SubscriptionMembershipResource extends JsonResource
             'ends_at' => $this->ends_at,
             'requested_at' => $this->created_at,
             'approved_at' => $this->approved_at,
+            'requested_price_rupees' => $this->requested_price_rupees,
             'subscription' => new SubscriptionResource($this->whenLoaded('subscription')),
             'user' => $this->whenLoaded('user', fn (): array => [
                 'id' => $this->user->id,

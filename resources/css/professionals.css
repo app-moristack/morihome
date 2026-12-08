@@ -131,44 +131,6 @@
   box-shadow: 0 12px 34px rgb(30 43 67 / 0.08);
 }
 
-.plan-carousel {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 48px) / 3);
-  gap: 24px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding-bottom: 16px;
-}
-.plan-carousel > article {
-  min-width: 0;
-  scroll-snap-align: start;
-}
-.plan-carousel-control {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 1px solid #dce1e8;
-  border-radius: 50%;
-}
-.plan-carousel-control:disabled {
-  opacity: 0.35;
-}
-.plan-carousel-control:not(:disabled):hover {
-  background: #ffca18;
-}
-@media (max-width: 1100px) {
-  .plan-carousel {
-    grid-auto-columns: calc((100% - 24px) / 2);
-  }
-}
-@media (max-width: 640px) {
-  .plan-carousel {
-    grid-auto-columns: 100%;
-  }
-}
-
 .pro-plan-card.business-plan {
   border-color: #f4d069;
   background: linear-gradient(145deg, #fff 45%, #fff9e7);
@@ -267,10 +229,6 @@
 .pro-plan-button svg {
   width: 19px;
   height: 19px;
-}
-.pro-plan-button.free-button {
-  background: #27ab43;
-  color: #fff;
 }
 .pro-plan-card small {
   margin-top: 8px;
@@ -448,9 +406,6 @@
 }
 
 .register-content {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
-  gap: 28px;
   padding-top: 42px;
   padding-bottom: 54px;
 }
@@ -476,64 +431,6 @@
   color: #17233d;
   font-weight: 750;
   text-decoration: underline;
-}
-
-.register-benefits-card {
-  align-self: start;
-  position: sticky;
-  top: 105px;
-  border: 1px solid #e7ecf2;
-  border-radius: 16px;
-  padding: 28px;
-  background: linear-gradient(155deg, #fff, #fff9e8);
-  box-shadow: 0 12px 34px rgb(30 43 67 / 0.07);
-}
-.register-benefits-card h2 {
-  margin-top: 18px;
-  font-size: 1.55rem;
-  font-weight: 900;
-  line-height: 1.08;
-}
-.register-benefits-card > p {
-  margin-top: 10px;
-  color: #5d6a80;
-}
-.register-benefits-card ul {
-  display: grid;
-  gap: 12px;
-  margin-top: 22px;
-}
-.register-benefits-card li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.9rem;
-}
-.register-benefits-card li svg {
-  width: 19px;
-  height: 19px;
-  color: #24a343;
-  fill: #d7f1dc;
-}
-.register-review-note {
-  display: flex;
-  gap: 12px;
-  margin-top: 26px;
-  border-radius: 12px;
-  padding: 14px;
-  background: #eef7ff;
-}
-.register-review-note > svg {
-  width: 25px;
-  flex: none;
-  color: #1769aa;
-}
-.register-review-note strong {
-  display: block;
-}
-.register-review-note p {
-  color: #526177;
-  font-size: 0.8rem;
 }
 
 @media (max-width: 850px) {
@@ -585,8 +482,7 @@
     gap: 12px 20px;
     margin-top: 18px;
   }
-  .pro-plans,
-  .register-content {
+  .pro-plans {
     grid-template-columns: 1fr;
   }
   .pro-payment-strip > div {
@@ -598,9 +494,6 @@
   }
   .pro-why article + article {
     border-left: 0;
-  }
-  .register-benefits-card {
-    position: static;
   }
 }
 
@@ -632,8 +525,7 @@
     flex-direction: column;
     margin-inline: 16px;
   }
-  .register-form-card,
-  .register-benefits-card {
+  .register-form-card {
     padding: 20px 16px;
   }
   .register-promises span {

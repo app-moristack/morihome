@@ -70,7 +70,15 @@ const CONTENT: Record<string, { title: string; intro: string; sections: Section[
         heading: 'Listing a profile',
         body: [
           'Professionals must provide accurate details and keep them up to date. Profiles are reviewed before publication and may be rejected or suspended if the information is inaccurate, misleading, or if we receive credible complaints.',
-          'Changing identity, location or service details on an approved profile returns it to review.',
+          'New accounts require a verified email address. An email address or phone number, including a WhatsApp number, may only be associated with one account.',
+        ],
+      },
+      {
+        heading: 'Subscription eligibility, expiry and reactivation',
+        body: [
+          'Individuals can choose Free, Plus or Pro. Agencies can choose Plus or Pro. You can hold one current plan per category: Services, Rental or Sales.',
+          'When a subscription ends, its services or property listings are hidden from the public and remain saved in your account.',
+          'To reactivate content from a paid plan, activate a paid plan in the same category. You can choose which saved items to reactivate up to the new plan’s limit, including when you switch to a lower paid plan. For example, if you move from Services Pro with ten active services to Services Plus with five, you can reactivate five of your ten saved services. The others stay inactive.',
         ],
       },
       {

@@ -60,8 +60,15 @@ export function useUploadPortfolioImage() {
   const invalidate = useInvalidatePortfolio()
 
   return useMutation({
-    mutationFn: ({ file, caption }: { file: File; caption?: string }) =>
-      providerApi.uploadPortfolioImage(file, caption),
+    mutationFn: ({
+      file,
+      serviceCategoryId,
+      caption,
+    }: {
+      file: File
+      serviceCategoryId: number
+      caption?: string
+    }) => providerApi.uploadPortfolioImage(file, serviceCategoryId, caption),
     onSuccess: invalidate,
   })
 }
@@ -116,6 +123,15 @@ export function useCreatePropertyListing() {
 
   return useMutation({
     mutationFn: providerApi.createPropertyListing,
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['provider', 'property-listings'] }),
+  })
+}
+
+export function useReactivatePropertyListing() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: providerApi.reactivatePropertyListing,
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['provider', 'property-listings'] }),
   })
 }

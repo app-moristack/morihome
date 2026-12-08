@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { adminApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/queryKeys'
+import { SubscriptionPackageEditor } from '@/components/admin/SubscriptionPackageEditor'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -89,6 +90,8 @@ export default function AdminSubscriptionsPage() {
         </div>
       </header>
 
+      <SubscriptionPackageEditor />
+
       <nav className="flex flex-wrap gap-2" aria-label={t('Subscription status')}>
         {STATES.map((option) => (
           <button
@@ -113,7 +116,7 @@ export default function AdminSubscriptionsPage() {
               <tr>
                 <th className="p-4">{t('Customer')}</th>
                 <th className="p-4">{t('Plan')}</th>
-                <th className="p-4">{t('Amount')}</th>
+                <th className="p-4">{t('Requested amount')}</th>
                 <th className="p-4">{t('Status')}</th>
                 <th className="p-4">{t('Activation')}</th>
               </tr>
@@ -133,8 +136,8 @@ export default function AdminSubscriptionsPage() {
                     </span>
                   </td>
                   <td className="p-4 font-bold text-ink-900">
-                    {membership.subscription.price_rupees
-                      ? `Rs ${membership.subscription.price_rupees}`
+                    {(membership.requested_price_rupees ?? membership.subscription.price_rupees)
+                      ? `Rs ${membership.requested_price_rupees ?? membership.subscription.price_rupees}`
                       : t('Free')}
                   </td>
                   <td className="p-4">

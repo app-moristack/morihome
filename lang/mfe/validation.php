@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'registration_mobile' => 'Met 8 sif ki koumans par 5, par exanp 57654231.',
     'accepted' => 'Bizin aksepte :attribute.',
     'accepted_if' => 'Bizin aksepte :attribute kan :other egal :value.',
     'active_url' => ':attribute bizin enn URL valid.',

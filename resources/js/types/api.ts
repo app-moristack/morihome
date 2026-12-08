@@ -28,6 +28,7 @@ export type Subscription = {
     ends_at: string | null
     state: 'awaiting_approval' | 'active' | 'inactive'
     approved_at: string | null
+    requested_price_rupees: number | null
   }
 }
 
@@ -38,6 +39,7 @@ export type SubscriptionMembership = {
   ends_at: string | null
   requested_at: string
   approved_at: string | null
+  requested_price_rupees: number | null
   subscription: Subscription
   user: {
     id: number
@@ -76,6 +78,7 @@ export type PropertyListing = {
   longitude: number
   status: 'draft' | 'published' | 'archived' | 'expired'
   expires_at: string | null
+  is_publicly_listed?: boolean
   images: PropertyListingImage[]
   photo_limit: number
   provider?: {
@@ -159,6 +162,7 @@ export type ProviderSummary = {
 }
 
 export type PortfolioImage = {
+  service_category_id?: number | null
   id: number
   url: string
   caption: string | null
@@ -204,6 +208,8 @@ export type PublicProvider = {
 
 export type OwnedProvider = {
   service_selection_limit: number
+  service_photo_limit?: number
+  selected_service_ids?: number[]
   id: number
   slug: string
   name: string
@@ -236,6 +242,7 @@ export type OwnedProvider = {
 }
 
 export type AuthenticatedUser = {
+  needs_email_verification?: boolean
   id: number
   name: string
   phone: string

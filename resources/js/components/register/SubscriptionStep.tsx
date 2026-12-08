@@ -3,10 +3,9 @@ import { planLabel } from '@/i18n/labels'
 import { t } from '@/i18n'
 import { useLocale } from '@/hooks/useLocale'
 import { ArrowLeft, ArrowRight, BadgeCheck, Check, House, KeyRound, Search, Star, Wrench } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { PaymentInstructions } from '@/components/subscriptions/PaymentInstructions'
 import { useSubscriptions } from '@/hooks/useSearchQueries'
 import { subscriptionStepSchema, type SubscriptionStepValues } from '@/lib/schemas'
 import { cn } from '@/lib/cn'
@@ -25,15 +24,18 @@ const CATEGORY_ICONS = {
   sales: House,
 } satisfies Record<SubscriptionCategoryValue, typeof Wrench>
 
-const CATEGORY_ORDER: SubscriptionCategoryValue[] = ['services', 'rental', 'sales']
+const CATEGORY_ORDER = ['services', 'rental', 'sales'] as const
+const CATEGORY_LABELS = { services: 'Services', rental: 'Rental', sales: 'Sales' } as const
 
 export function SubscriptionStep({ providerType, defaultValues, onSubmit, onBack }: SubscriptionStepProps) {
   useLocale()
+  const tabsId = useId()
+  const [activeCategory, setActiveCategory] = useState<SubscriptionCategoryValue>('services')
   const [selected, setSelected] = useState<number[]>(defaultValues.subscription_ids ?? [])
   const [error, setError] = useState<string>()
   const { data: subscriptions = [], isLoading } = useSubscriptions()
-  const eligiblePlans = subscriptions.filter((subscription) =>
-    providerType === 'individual' ? subscription.tier === 'free' : subscription.tier !== 'free',
+  const eligiblePlans = subscriptions.filter(
+    (subscription) => providerType === 'individual' || subscription.tier !== 'free',
   )
   const selectedPlans = subscriptions.filter((subscription) => selected.includes(subscription.id))
 
@@ -63,11 +65,18 @@ export function SubscriptionStep({ providerType, defaultValues, onSubmit, onBack
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-bold text-ink-900">{t('Choose your subscriptions')}</h2>
+        <h2 id={tabsId} className="text-lg font-bold text-ink-900">
+          {t('Choose your subscriptions')}
+        </h2>
         <p className="text-sm text-ink-500">
           {providerType === 'individual'
-            ? t('Free plans are reserved for individuals. Choose the categories you need.')
+            ? t('Choose Free, Plus or Pro. Select one plan per category.')
             : t('Choose Plus or Pro in up to three categories—one plan per category.')}
+        </p>
+        <p className="text-sm text-ink-500">
+          {t(
+            'You can choose your plans now or later. Payment is handled from your dashboard after you sign in.',
+          )}
         </p>
       </div>
 
@@ -78,19 +87,63 @@ export function SubscriptionStep({ providerType, defaultValues, onSubmit, onBack
           ))}
         </div>
       ) : (
-        <div className="grid gap-5">
+        <div className="grid items-start gap-4 sm:grid-cols-[9rem_minmax(0,1fr)]">
+          <div
+            role="tablist"
+            aria-orientation="vertical"
+            aria-labelledby={tabsId}
+            className="grid gap-1 rounded-xl bg-ink-100 p-1"
+          >
+            {CATEGORY_ORDER.map((category, index) => {
+              const Icon = CATEGORY_ICONS[category]
+              return (
+                <button
+                  key={category}
+                  id={tabsId + '-tab-' + category}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeCategory === category}
+                  aria-controls={tabsId + '-panel-' + category}
+                  tabIndex={activeCategory === category ? 0 : -1}
+                  className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-left text-sm font-bold text-ink-700 hover:bg-white aria-selected:bg-brand-400 aria-selected:text-ink-950"
+                  onClick={() => setActiveCategory(category)}
+                  onKeyDown={(event) => {
+                    const destinations: Record<string, number> = {
+                      ArrowUp: (index + CATEGORY_ORDER.length - 1) % CATEGORY_ORDER.length,
+                      ArrowDown: (index + 1) % CATEGORY_ORDER.length,
+                      Home: 0,
+                      End: CATEGORY_ORDER.length - 1,
+                    }
+                    const nextIndex = destinations[event.key]
+                    if (nextIndex === undefined) return
+                    const nextCategory = CATEGORY_ORDER[nextIndex]
+                    if (!nextCategory) return
+                    event.preventDefault()
+                    setActiveCategory(nextCategory)
+                    document.getElementById(tabsId + '-tab-' + nextCategory)?.focus()
+                  }}
+                >
+                  <Icon className="size-4 shrink-0" aria-hidden />
+                  {t(CATEGORY_LABELS[category])}
+                  {selectedPlans.some((plan) => plan.category === category) && (
+                    <Check className="ml-auto size-4 shrink-0 text-success" aria-hidden />
+                  )}
+                </button>
+              )
+            })}
+          </div>
           {CATEGORY_ORDER.map((category) => {
             const plans = eligiblePlans.filter((subscription) => subscription.category === category)
-            const Icon = CATEGORY_ICONS[category]
-
             return (
-              <fieldset key={category} className="flex flex-col gap-3">
-                <legend className="flex items-center gap-2 text-base font-bold text-ink-900">
-                  <Icon className="size-5 text-brand-600" aria-hidden />
-                  {plans[0]?.category_label}
-                  <span className="text-xs font-medium text-ink-400">{t('Optional')}</span>
-                </legend>
-                <div className={cn('grid gap-3', plans.length > 1 && 'sm:grid-cols-2')}>
+              <div
+                key={category}
+                id={tabsId + '-panel-' + category}
+                role="tabpanel"
+                aria-labelledby={tabsId + '-tab-' + category}
+                hidden={activeCategory !== category}
+                tabIndex={0}
+              >
+                <div className={cn('grid gap-3', plans.length > 1 && 'md:grid-cols-2')}>
                   {plans.map((subscription) => {
                     const isSelected = selected.includes(subscription.id)
 
@@ -151,7 +204,7 @@ export function SubscriptionStep({ providerType, defaultValues, onSubmit, onBack
                     )
                   })}
                 </div>
-              </fieldset>
+              </div>
             )
           })}
         </div>
@@ -169,8 +222,6 @@ export function SubscriptionStep({ providerType, defaultValues, onSubmit, onBack
         </p>
       )}
 
-      <PaymentInstructions subscriptions={selectedPlans} />
-
       <div className="flex gap-3">
         <Button
           type="button"
@@ -182,9 +233,14 @@ export function SubscriptionStep({ providerType, defaultValues, onSubmit, onBack
           {t('Back')}
         </Button>
         <Button type="submit" size="lg" isFullWidth leadingIcon={<ArrowRight className="size-5" />}>
-          {t('Continue')}
+          {selected.length > 0 ? t('Continue') : t('Choose later')}
         </Button>
       </div>
+      {selected.length > 0 && (
+        <Button type="button" variant="ghost" onClick={() => onSubmit({ subscription_ids: [] })}>
+          {t('Choose later')}
+        </Button>
+      )}
     </form>
   )
 }

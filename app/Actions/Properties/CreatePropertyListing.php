@@ -27,8 +27,7 @@ class CreatePropertyListing
             }
 
             $usedSlots = $provider->propertyListings()
-                ->where('purpose', $purpose->value)
-                ->whereIn('status', ['draft', 'published'])
+                ->usingSlots($membership)
                 ->count();
 
             if ($usedSlots >= $membership->subscription->active_item_limit) {

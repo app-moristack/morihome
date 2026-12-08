@@ -20,14 +20,17 @@ class SubscriptionLifecycleTest extends TestCase
         $this->getJson('/api/v1/subscriptions')
             ->assertOk()
             ->assertJsonCount(9, 'data')
-            ->assertJsonPath('data.0.slug', 'services-free');
+            ->assertJsonFragment(['slug' => 'services-free', 'active_item_limit' => 1, 'photos_per_item_limit' => 1])
+            ->assertJsonFragment(['slug' => 'services-pro', 'active_item_limit' => 10, 'photos_per_item_limit' => 5])
+            ->assertJsonFragment(['slug' => 'rental-free', 'photos_per_item_limit' => 3])
+            ->assertJsonFragment(['slug' => 'sales-free', 'photos_per_item_limit' => 3]);
     }
 
-    public function test_individual_can_request_multiple_missing_free_categories_later(): void
+    public function test_individual_can_request_free_and_paid_categories_later(): void
     {
         $provider = Provider::factory()->ofType(ProviderType::Individual)->create();
         $subscriptions = Subscription::query()
-            ->whereIn('slug', ['rental-free', 'sales-free'])
+            ->whereIn('slug', ['rental-free', 'sales-plus'])
             ->pluck('id')
             ->all();
 

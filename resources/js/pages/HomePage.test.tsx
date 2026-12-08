@@ -78,7 +78,7 @@ describe('HomePage', () => {
       'poster',
       expect.stringContaining('le-morne-mauritius-home-services.webp'),
     )
-    expect(await screen.findByRole('option', { name: 'Plumber' })).toBeInTheDocument()
+    expect(await screen.findByText('Plumber', { selector: 'option' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Search' })).toBeEnabled()
   })
   it('shares the model background with exactly the three marked content sections', () => {
@@ -168,10 +168,10 @@ describe('HomePage', () => {
         <LocationOutput />
       </>,
     )
-    await screen.findByRole('option', { name: 'Plumber' })
-    await userEvent.selectOptions(screen.getByLabelText('What do you need?'), '7')
+    await screen.findByText('Plumber', { selector: 'option' })
+    await userEvent.selectOptions(screen.getByLabelText('What do you need?', { selector: 'select' }), '7')
     await userEvent.type(screen.getByRole('combobox', { name: 'Where do you need help?' }), 'Port Louis')
-    await userEvent.selectOptions(screen.getByLabelText('Search radius'), '20')
+    await userEvent.selectOptions(screen.getByLabelText('Search radius', { selector: 'select' }), '20')
     await userEvent.click(screen.getByRole('button', { name: 'Search' }))
     const route = screen.getByLabelText('Current route').textContent ?? ''
     expect(route).toContain('/search?')
@@ -191,10 +191,10 @@ describe('HomePage', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Properties' }))
     expect(screen.getByRole('button', { name: 'House for rent' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'House for sale' })).toBeInTheDocument()
-    await userEvent.selectOptions(screen.getByLabelText('I am looking for'), 'rental')
-    await userEvent.selectOptions(screen.getByLabelText('Property type'), 'house')
+    await userEvent.selectOptions(screen.getByLabelText('I am looking for', { selector: 'select' }), 'rental')
+    await userEvent.selectOptions(screen.getByLabelText('Property type', { selector: 'select' }), 'house')
     await userEvent.type(screen.getByRole('combobox', { name: 'Where in Mauritius?' }), 'Grand Baie')
-    await userEvent.selectOptions(screen.getByLabelText('Maximum budget'), '30000')
+    await userEvent.selectOptions(screen.getByLabelText('Maximum budget', { selector: 'select' }), '30000')
     await userEvent.click(screen.getByRole('button', { name: 'Search properties' }))
 
     const route = screen.getByLabelText('Current route').textContent ?? ''

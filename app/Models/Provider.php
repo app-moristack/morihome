@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Storage;
 
 class Provider extends Model
@@ -70,8 +71,24 @@ class Provider extends Model
     public function serviceCategories(): BelongsToMany
     {
         return $this->belongsToMany(ServiceCategory::class)
-            ->withPivot(['specialty', 'is_primary'])
+            ->withPivot(['specialty', 'is_primary', 'subscription_user_id'])
             ->withTimestamps();
+    }
+
+    public function publicServiceCategories(): BelongsToMany
+    {
+        return $this->serviceCategories()->where(function ($query): void {
+            $query->whereNull('provider_service_category.subscription_user_id')
+                ->orWhereExists(function (Builder $memberships): void {
+                    $memberships->selectRaw('1')
+                        ->from('subscription_user')
+                        ->join('subscriptions', 'subscriptions.id', '=', 'subscription_user.subscription_id')
+                        ->whereColumn('subscription_user.id', 'provider_service_category.subscription_user_id')
+                        ->where('subscriptions.is_active', true)
+                        ->where('subscription_user.starts_at', '<=', now())
+                        ->where('subscription_user.ends_at', '>=', now());
+                });
+        });
     }
 
     public function portfolioImages(): HasMany

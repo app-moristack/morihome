@@ -81,8 +81,9 @@ export function AccountStep({ defaultValues, onSubmit }: AccountStepProps) {
         type="tel"
         inputMode="tel"
         autoComplete="tel"
-        placeholder={'5765 4321'}
-        hint={t('This is how you sign in, and how customers reach you.')}
+        maxLength={8}
+        placeholder="57654231"
+        hint={t('Enter 8 digits starting with 5, for example 57654231.')}
         {...(errors.phone?.message ? { error: errors.phone.message } : {})}
         {...register('phone')}
       />
@@ -91,17 +92,20 @@ export function AccountStep({ defaultValues, onSubmit }: AccountStepProps) {
         label={t('WhatsApp number')}
         type="tel"
         inputMode="tel"
+        maxLength={8}
         placeholder={t('Leave blank to use your mobile number')}
+        hint={t('Enter 8 digits starting with 5, for example 57654231.')}
         {...(errors.whatsapp_phone?.message ? { error: errors.whatsapp_phone.message } : {})}
         {...register('whatsapp_phone')}
       />
 
       <TextField
         label={t('Email address')}
+        isRequired
         type="email"
         autoComplete="email"
         placeholder={'you@example.mu'}
-        hint={t('Optional, but it lets you reset your password.')}
+        hint={t('We’ll send a link to verify your email address.')}
         {...(errors.email?.message ? { error: errors.email.message } : {})}
         {...register('email')}
       />

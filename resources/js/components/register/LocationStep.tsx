@@ -3,6 +3,7 @@ import { useLocale } from '@/hooks/useLocale'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { AddressAutocomplete, type ResolvedLocation } from '@/components/search/AddressAutocomplete'
+import { ServiceAreaPicker } from '@/components/register/ServiceAreaPicker'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/Field'
 import { locationStepSchema, type LocationStepValues } from '@/lib/schemas'
@@ -22,7 +23,7 @@ export function LocationStep({ defaultValues, onSubmit, onBack }: LocationStepPr
       ? { latitude: defaultValues.latitude, longitude: defaultValues.longitude }
       : null,
   )
-  const [serviceAreas, setServiceAreas] = useState((defaultValues.service_areas ?? []).join(', '))
+  const [serviceAreas, setServiceAreas] = useState(defaultValues.service_areas ?? [])
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   const handleResolve = (location: ResolvedLocation | null) => {
@@ -42,10 +43,7 @@ export function LocationStep({ defaultValues, onSubmit, onBack }: LocationStepPr
       locality: locality.trim(),
       latitude: coordinates?.latitude,
       longitude: coordinates?.longitude,
-      service_areas: serviceAreas
-        .split(',')
-        .map((area) => area.trim())
-        .filter(Boolean),
+      service_areas: serviceAreas,
     })
 
     if (!parsed.success) {
@@ -91,12 +89,10 @@ export function LocationStep({ defaultValues, onSubmit, onBack }: LocationStepPr
         {...(errors.locality ? { error: errors.locality } : {})}
       />
 
-      <TextField
-        label={t('Other areas you serve')}
+      <ServiceAreaPicker
         value={serviceAreas}
-        onChange={(event) => setServiceAreas(event.target.value)}
-        placeholder={'Rose Hill, Vacoas, Curepipe'}
-        hint={t('Separate each area with a comma.')}
+        onChange={setServiceAreas}
+        {...(errors.service_areas ? { error: errors.service_areas } : {})}
       />
 
       {coordinates ? (

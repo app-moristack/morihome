@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import {
   ArrowLeft,
   ArrowRight,
-  Building2,
   CircleAlert,
   Eye,
   EyeOff,
@@ -12,11 +11,10 @@ import {
   Images,
   CircleUserRound,
   ShieldCheck,
-  UserRound,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, matchPath, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/Field'
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher'
@@ -29,7 +27,6 @@ import { useToast } from '@/hooks/useToast'
 
 export default function LoginPage() {
   useLocale()
-  const [accountType, setAccountType] = useState<'individual' | 'business'>('individual')
   const [showPassword, setShowPassword] = useState(false)
   const [formError, setFormError] = useState<string>()
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -60,7 +57,15 @@ export default function LoginPage() {
         !Array.from(next).some((character) => character.charCodeAt(0) < 32)
           ? next
           : null
-      navigate(safeNext ?? (user.roles.includes('admin') ? '/admin' : '/dashboard'))
+      const isAdmin = user.roles.includes('admin')
+      const isProvider = user.provider != null
+      const targetPath = safeNext ? new URL(safeNext, window.location.origin).pathname : ''
+      const canOpenNext =
+        (!matchPath('/admin/*', targetPath) || isAdmin) &&
+        (!matchPath('/dashboard/*', targetPath) || isProvider)
+      const dashboard = isAdmin ? '/admin' : isProvider ? '/dashboard' : '/'
+
+      navigate(canOpenNext ? (safeNext ?? dashboard) : dashboard)
     } catch (error) {
       const message = describeAuthError(error)
       setFormError(message)
@@ -128,49 +133,13 @@ export default function LoginPage() {
         <div className="login-signup">
           <LanguageSwitcher />
           <span>{t('Don’t have an account?')}</span>
-          <Link to={`/register?type=${accountType === 'business' ? 'agency' : 'individual'}`}>
-            {t('Create Account')}
-          </Link>
+          <Link to="/register">{t('Create Account')}</Link>
         </div>
         <div className="login-content">
           <h1 id="login-title">
             {t('Welcome Back')} <span aria-hidden>👋</span>
           </h1>
           <p className="login-subtitle">{t('Sign in to your MoriHome account')}</p>
-          <fieldset className="login-account-types">
-            <legend className="sr-only">{t('Account type')}</legend>
-            {[
-              {
-                value: 'individual' as const,
-                icon: UserRound,
-                title: 'Individual',
-                description: 'Workers & Self-employed',
-              },
-              {
-                value: 'business' as const,
-                icon: Building2,
-                title: 'Business',
-                description: 'Agencies & Companies',
-              },
-            ].map(({ value, icon: Icon, title, description }) => (
-              <label key={value} className={accountType === value ? 'is-selected' : ''}>
-                <input
-                  type="radio"
-                  name="accountType"
-                  value={value}
-                  checked={accountType === value}
-                  onChange={() => setAccountType(value)}
-                  className="sr-only"
-                />
-                <Icon aria-hidden />
-                <span>
-                  <strong>{t(title)}</strong>
-                  <small>{t(description)}</small>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-
           <form onSubmit={handleSubmit(onSubmit)} className="login-form" noValidate>
             <TextField
               label={t('Mobile number or email')}

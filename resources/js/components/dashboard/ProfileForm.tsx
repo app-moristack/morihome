@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Save } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useNavigate } from 'react-router'
 import { ApiError } from '@/api/client'
 import { ServiceCategoryPicker } from './ServiceCategoryPicker'
 import { AddressAutocomplete } from '@/components/search/AddressAutocomplete'
@@ -23,9 +24,16 @@ import type { OwnedProvider } from '@/types/api'
 export function ProfileForm({ provider }: { provider: OwnedProvider }) {
   useLocale()
   const updateProfile = useUpdateProfile()
+  const navigate = useNavigate()
   const { showToast } = useToast()
 
-  const [categoryIds, setCategoryIds] = useState(provider.service_categories.map((category) => category.id))
+  const savedServiceIds =
+    provider.selected_service_ids ?? provider.service_categories.map((category) => category.id)
+  const [selectedServiceIds, setCategoryIds] = useState<number[]>()
+  const categoryIds = selectedServiceIds ?? savedServiceIds
+  const inactiveServices = provider.service_categories.filter(
+    (category) => !savedServiceIds.includes(category.id),
+  )
   const [addressInput, setAddressInput] = useState(provider.address)
   const [coordinates, setCoordinates] = useState({
     latitude: provider.latitude,
@@ -61,18 +69,13 @@ export function ProfileForm({ provider }: { provider: OwnedProvider }) {
         email: values.email || null,
         website: values.website || null,
         whatsapp_phone: values.whatsapp_phone || null,
-        ...(categoryIds.join(',') !== provider.service_categories.map((category) => category.id).join(',')
-          ? { service_categories: categoryIds }
-          : {}),
+        ...(categoryIds.join(',') !== savedServiceIds.join(',') ? { service_categories: categoryIds } : {}),
       },
       {
-        onSuccess: (updated) =>
-          showToast(
-            updated.approval_status === 'pending' && provider.approval_status === 'approved'
-              ? t('Saved. Your profile is back in review because you changed key details.')
-              : t('Your profile has been saved.'),
-            'success',
-          ),
+        onSuccess: () => {
+          showToast(t('Your profile has been saved.'), 'success')
+          navigate('/dashboard', { replace: true })
+        },
         onError: (error) =>
           showToast(
             error instanceof ApiError
@@ -186,8 +189,20 @@ export function ProfileForm({ provider }: { provider: OwnedProvider }) {
       {provider.service_selection_limit === 0 && (
         <p className="text-sm text-ink-500">{t('Choose a Services plan to add services to your profile.')}</p>
       )}
+      {inactiveServices.length > 0 && (
+        <div className="grid gap-1 rounded-lg bg-ink-50 p-3 text-sm text-ink-700">
+          <strong>{t('Inactive services')}</strong>
+          <p>{t('Select the saved services you want to reactivate, up to your active plan limit.')}</p>
+          <ul className="list-inside list-disc">
+            {inactiveServices.map((category) => (
+              <li key={category.id}>{category.name}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <ServiceCategoryPicker
         selectedIds={categoryIds}
+        savedCategories={provider.service_categories}
         onChange={setCategoryIds}
         max={provider.service_selection_limit}
       />

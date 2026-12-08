@@ -10,6 +10,8 @@ class OwnedProviderResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $serviceMembership = app(SubscriptionEntitlements::class)->forServiceSelection($this->user);
+
         return [
             'id' => $this->id,
             'slug' => $this->slug,
@@ -26,7 +28,12 @@ class OwnedProviderResource extends JsonResource
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
             'service_areas' => $this->service_areas,
-            'service_selection_limit' => app(SubscriptionEntitlements::class)->serviceSelectionLimit($this->user),
+            'service_selection_limit' => $serviceMembership?->subscription->active_item_limit ?? 0,
+            'service_photo_limit' => $serviceMembership?->subscription->photos_per_item_limit ?? 0,
+            'selected_service_ids' => $this->whenLoaded('serviceCategories', fn () => $this->serviceCategories
+                ->filter(fn ($category) => $category->pivot->subscription_user_id === null
+                    || $category->pivot->subscription_user_id === $serviceMembership?->id)
+                ->modelKeys()),
             'logo_url' => $this->logoUrl(),
             'cover_url' => $this->coverUrl(),
             'approval_status' => $this->approval_status->value,

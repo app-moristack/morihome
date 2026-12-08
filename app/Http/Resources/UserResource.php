@@ -14,6 +14,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'phone' => $this->phone,
             'email' => $this->email,
+            'needs_email_verification' => $this->needsEmailVerification(),
             'roles' => $this->getRoleNames(),
             'subscriptions' => SubscriptionResource::collection($this->whenLoaded('subscriptions')),
             'provider' => new OwnedProviderResource($this->whenLoaded('provider')),

@@ -1,0 +1,93 @@
+.site-select-control {
+  display: block;
+  min-width: 0;
+}
+
+.site-select-control .select2-container--default .select2-selection--single {
+  display: flex;
+  min-height: 44px;
+  height: auto;
+  align-items: center;
+  border: 1px solid var(--color-ink-200);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-ink-900);
+  font-size: 0.875rem;
+}
+
+.site-select-control .select2-container--default .select2-selection__rendered {
+  padding-left: 0.875rem;
+  padding-right: 2rem;
+  color: inherit;
+}
+
+.site-select-control .select2-container--default .select2-selection__arrow {
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+}
+
+.site-select-control .select2-selection:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+.site-select-control .select2-selection[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.site-select-control .select2-container--disabled .select2-selection {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.select2-container--open .select2-dropdown {
+  border-color: var(--color-ink-200);
+  background: var(--color-surface);
+  color: var(--color-ink-900);
+  font-size: 0.875rem;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field {
+  border-color: var(--color-ink-200);
+  border-radius: 0.375rem;
+  background: var(--color-surface);
+  color: var(--color-ink-900);
+}
+
+.select2-container--default .select2-results__option--selectable[aria-selected='true'] {
+  background: var(--color-ink-100);
+}
+
+.select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+  background: var(--color-brand-400);
+  color: #171717;
+}
+
+.contact-form-card .site-select-control .select2-container--default .select2-selection--single {
+  min-height: 48px;
+}
+
+.contact-form-card .site-select-control .select2-container--default .select2-selection__rendered {
+  padding-left: 42px;
+}
+
+.admin-global-search .site-select-control {
+  flex: 0 0 6rem;
+}
+
+.admin-global-search .site-select-control .select2-container--default .select2-selection--single,
+.admin-period .site-select-control .select2-container--default .select2-selection--single {
+  min-height: 32px;
+  font-size: 0.75rem;
+}
+
+.admin-period .site-select-control {
+  min-width: 8rem;
+}
+
+@media (max-width: 767px) {
+  .admin-global-search .site-select-control {
+    display: none;
+  }
+}

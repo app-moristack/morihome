@@ -18,6 +18,7 @@ class StorePortfolioImageRequest extends FormRequest
         $uploads = config('morihome.uploads');
 
         return [
+            'service_category_id' => ['required', 'integer', 'min:1'],
             'image' => [
                 'required',
                 File::image()

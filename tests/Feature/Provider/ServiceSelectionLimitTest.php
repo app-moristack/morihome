@@ -32,9 +32,44 @@ class ServiceSelectionLimitTest extends TestCase
         $this->loginAs($provider->user)->postJson('/api/v1/provider/profile/submit')->assertUnprocessable();
     }
 
+    public function test_an_expired_pro_provider_can_reactivate_only_five_of_ten_saved_services_on_plus(): void
+    {
+        $provider = Provider::factory()->approved()->create();
+        $pro = Subscription::where('slug', 'services-pro')->firstOrFail();
+        $plus = Subscription::where('slug', 'services-plus')->firstOrFail();
+        $membership = SubscriptionUser::create([
+            'user_id' => $provider->user_id,
+            'subscription_id' => $pro->id,
+            'starts_at' => now()->subMonth(),
+            'ends_at' => now()->addDay(),
+        ]);
+        $categories = ServiceCategory::where('is_active', true)->limit(10)->pluck('id')->all();
+        $this->loginAs($provider->user)->putJson('/api/v1/provider/profile', ['service_categories' => $categories])
+            ->assertOk()->assertJsonCount(10, 'data.selected_service_ids');
+        $publicPath = '/api/v1/providers/'.$provider->slug;
+        $this->getJson($publicPath)->assertOk()->assertJsonCount(10, 'data.service_categories');
+
+        $membership->update(['ends_at' => now()->subSecond()]);
+        $this->getJson($publicPath)->assertOk()->assertJsonCount(0, 'data.service_categories');
+        $this->getJson('/api/v1/provider/profile')->assertOk()->assertJsonCount(10, 'data.service_categories')
+            ->assertJsonCount(0, 'data.selected_service_ids');
+
+        SubscriptionUser::create([
+            'user_id' => $provider->user_id,
+            'subscription_id' => $plus->id,
+            'starts_at' => now()->subSecond(),
+            'ends_at' => now()->addMonth(),
+        ]);
+        $this->putJson('/api/v1/provider/profile', ['service_categories' => array_slice($categories, 0, 6)])
+            ->assertUnprocessable()->assertJsonValidationErrors('service_categories');
+        $this->putJson('/api/v1/provider/profile', ['service_categories' => array_slice($categories, 5)])
+            ->assertOk()->assertJsonCount(5, 'data.selected_service_ids')->assertJsonCount(10, 'data.service_categories');
+        $this->getJson($publicPath)->assertOk()->assertJsonCount(5, 'data.service_categories');
+    }
+
     #[TestWith(['services-free', 1])]
     #[TestWith(['services-plus', 5])]
-    #[TestWith(['services-pro', 15])]
+    #[TestWith(['services-pro', 10])]
     public function test_selected_plan_limits_are_enforced_for_profile_services(string $slug, int $limit): void
     {
         $provider = Provider::factory()->draft()->create();

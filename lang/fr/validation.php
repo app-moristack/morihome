@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'registration_mobile' => 'Saisissez 8 chiffres commençant par 5, par exemple 57654231.',
     'accepted' => 'Le champ :attribute doit être accepté.',
     'accepted_if' => 'Le champ :attribute doit être accepté lorsque :other vaut :value.',
     'active_url' => 'Le champ :attribute doit être une URL valide.',

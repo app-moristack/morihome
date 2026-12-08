@@ -15,9 +15,11 @@ export function planFeatures(subscription: Subscription): string[] {
           : '{count} active listings',
       { count },
     ),
-    t(services ? '{count} photos per service' : '{count} photos per property', {
-      count: subscription.photos_per_item_limit,
-    }),
+    services && subscription.photos_per_item_limit === 1
+      ? t('1 photo per service')
+      : t(services ? '{count} photos per service' : '{count} photos per property', {
+          count: subscription.photos_per_item_limit,
+        }),
   ]
   features.push(
     subscription.item_duration_months

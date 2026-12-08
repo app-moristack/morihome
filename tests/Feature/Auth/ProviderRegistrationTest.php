@@ -8,8 +8,12 @@ use App\Models\Provider;
 use App\Models\ServiceCategory;
 use App\Models\Subscription;
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class ProviderRegistrationTest extends TestCase
@@ -20,7 +24,7 @@ class ProviderRegistrationTest extends TestCase
     {
         $this->postJson('/api/v1/register/validate-account', [
             'provider_type' => 'individual', 'name' => 'Test Professional',
-            'phone' => '57654321', 'whatsapp_phone' => '123456789',
+            'phone' => '57654321', 'whatsapp_phone' => '7079338',
         ])->assertUnprocessable()->assertJsonValidationErrors('whatsapp_phone');
 
         $this->assertDatabaseCount('users', 0);
@@ -30,7 +34,7 @@ class ProviderRegistrationTest extends TestCase
     {
         $this->postJson('/api/v1/register/validate-account', [
             'provider_type' => 'individual', 'name' => 'Test Professional',
-            'phone' => '5765 4321', 'whatsapp_phone' => '+33 6 12 34 56 78',
+            'phone' => '57654321', 'email' => 'pro@example.mu', 'whatsapp_phone' => '57654322',
         ])->assertNoContent();
 
         $this->assertDatabaseCount('users', 0);
@@ -42,8 +46,49 @@ class ProviderRegistrationTest extends TestCase
 
         $this->postJson('/api/v1/register/validate-account', [
             'provider_type' => 'individual', 'name' => 'Test Professional',
-            'phone' => '5765 4321',
+            'phone' => '57654321',
         ])->assertUnprocessable()->assertJsonValidationErrors('phone');
+    }
+
+    public function test_email_is_required_and_new_providers_must_follow_the_signed_verification_link(): void
+    {
+        Notification::fake();
+
+        $this->postJson('/api/v1/register', $this->payload(['email' => null]))
+            ->assertUnprocessable()->assertJsonValidationErrors('email');
+
+        $this->postJson('/api/v1/register', $this->payload())
+            ->assertCreated()->assertJsonPath('data.needs_email_verification', true);
+        $user = User::firstOrFail();
+        Notification::assertSentTo($user, VerifyEmail::class);
+        $this->getJson('/api/v1/provider/profile')->assertForbidden();
+        $this->postJson('/api/v1/email/verification-notification')->assertNoContent();
+
+        $this->get('/email/verify/'.$user->id.'/'.sha1($user->email))->assertForbidden();
+        $this->get(URL::temporarySignedRoute('verification.verify', now()->addHour(), [
+            'id' => $user->id,
+            'hash' => sha1($user->email),
+        ]))->assertRedirect('/dashboard');
+
+        $this->loginAs($user->refresh())->getJson('/api/v1/provider/profile')->assertOk();
+        $this->assertTrue($user->hasVerifiedEmail());
+    }
+
+    public function test_accounts_cannot_share_email_or_reuse_each_others_phone_or_whatsapp_numbers(): void
+    {
+        $existing = Provider::factory()->create(['whatsapp_phone' => '+23057876543']);
+        $this->postJson('/api/v1/register', $this->payload([
+            'email' => strtoupper($existing->user->email),
+            'phone' => '57876543',
+            'whatsapp_phone' => substr($existing->user->phone, -8),
+        ]))->assertUnprocessable()->assertJsonValidationErrors(['email', 'phone', 'whatsapp_phone']);
+
+        $other = Provider::factory()->create();
+        $this->loginAs($other->user)->putJson('/api/v1/provider/profile', [
+            'whatsapp_phone' => '5787 6543',
+        ])->assertUnprocessable()->assertJsonValidationErrors('whatsapp_phone');
+
+        $this->assertDatabaseCount('users', 2);
     }
 
     public function test_registration_accepts_an_eight_character_password(): void
@@ -99,7 +144,7 @@ class ProviderRegistrationTest extends TestCase
 
     public function test_the_phone_number_is_normalised_to_e164(): void
     {
-        $this->postJson('/api/v1/register', $this->payload(['phone' => '5765 4321']))->assertCreated();
+        $this->postJson('/api/v1/register', $this->payload(['phone' => '57654321']))->assertCreated();
 
         $this->assertDatabaseHas('users', ['phone' => '+23057654321']);
         $this->assertDatabaseHas('providers', ['phone' => '+23057654321']);
@@ -161,9 +206,13 @@ class ProviderRegistrationTest extends TestCase
             ->assertJsonValidationErrors(['latitude', 'longitude']);
     }
 
-    public function test_an_invalid_phone_number_is_rejected(): void
+    #[TestWith(['5765432'])]
+    #[TestWith(['77654231'])]
+    #[TestWith(['5765 4231'])]
+    #[TestWith(['+23057654231'])]
+    public function test_registration_rejects_numbers_outside_the_required_mobile_format(string $phone): void
     {
-        $this->postJson('/api/v1/register', $this->payload(['phone' => '12345']))
+        $this->postJson('/api/v1/register', $this->payload(['phone' => $phone]))
             ->assertStatus(422)
             ->assertJsonValidationErrors('phone');
     }
@@ -194,6 +243,29 @@ class ProviderRegistrationTest extends TestCase
             ->assertJsonValidationErrors('provider_type');
     }
 
+    #[TestWith(['individual', false])]
+    #[TestWith(['agency', true])]
+    public function test_a_provider_can_register_without_selecting_a_package(string $providerType, bool $omit): void
+    {
+        $payload = $this->payload([
+            'provider_type' => $providerType,
+            'service_categories' => [],
+            'subscription_ids' => [],
+        ]);
+        if ($omit) {
+            unset($payload['subscription_ids']);
+        }
+
+        $this->postJson('/api/v1/register', $payload)->assertCreated()->assertJsonCount(0, 'data.subscriptions');
+        $this->assertDatabaseCount('subscription_user', 0);
+
+        $user = User::firstOrFail();
+        $user->markEmailAsVerified();
+        $paid = Subscription::query()->where('slug', 'services-plus')->firstOrFail();
+        $this->loginAs($user)->postJson('/api/v1/provider/subscriptions', ['subscription_ids' => [$paid->id]])
+            ->assertCreated()->assertJsonPath('data.0.membership.state', 'awaiting_approval');
+    }
+
     public function test_an_individual_can_request_all_three_free_subscriptions(): void
     {
         $freeSubscriptions = Subscription::query()->where('tier', 'free')->pluck('id')->all();
@@ -205,15 +277,17 @@ class ProviderRegistrationTest extends TestCase
         $this->assertDatabaseCount('subscription_user', 3);
     }
 
-    public function test_an_individual_cannot_request_a_paid_subscription(): void
+    public function test_an_individual_can_request_a_paid_subscription(): void
     {
         $paidSubscription = Subscription::query()->where('slug', 'services-plus')->firstOrFail();
 
         $this->postJson('/api/v1/register', $this->payload(['subscription_ids' => [$paidSubscription->id]]))
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors('subscription_ids');
+            ->assertCreated()
+            ->assertJsonPath('data.subscriptions.0.slug', 'services-plus')
+            ->assertJsonPath('data.subscriptions.0.membership.state', 'awaiting_approval')
+            ->assertJsonPath('data.subscriptions.0.membership.requested_price_rupees', 499);
 
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseHas('subscription_user', ['subscription_id' => $paidSubscription->id]);
     }
 
     public function test_an_agency_can_request_one_paid_subscription_from_each_category(): void
@@ -277,7 +351,8 @@ class ProviderRegistrationTest extends TestCase
         return array_merge([
             'provider_type' => 'individual',
             'name' => 'Jean Plombier',
-            'phone' => '+23057654321',
+            'phone' => '57654321',
+            'email' => 'pro@example.mu',
             'password' => 'Str0ng-Passw0rd!',
             'password_confirmation' => 'Str0ng-Passw0rd!',
             'address' => '10 Royal Road, Port Louis',

@@ -34,11 +34,18 @@ export function SubscriptionManager({ providerType }: SubscriptionManagerProps) 
   const eligiblePlans = catalog.filter(
     (subscription) =>
       !unavailableCategories.has(subscription.category) &&
-      (providerType === 'individual' ? subscription.tier === 'free' : subscription.tier !== 'free'),
+      (providerType === 'individual' || subscription.tier !== 'free'),
   )
   const pendingPaidPlans = memberships.filter(
-    (subscription) => subscription.membership?.state === 'awaiting_approval' && subscription.price_rupees > 0,
+    (subscription) =>
+      subscription.membership?.state === 'awaiting_approval' &&
+      (subscription.membership.requested_price_rupees ?? subscription.price_rupees) > 0,
   )
+
+  const selectedPlans = eligiblePlans.filter((plan) => selected.includes(plan.id))
+  const hasPaidSelection = selectedPlans.some((plan) => plan.price_rupees > 0)
+  const showPaymentPreview =
+    hasPaidSelection || (selectedPlans.length === 0 && eligiblePlans.some((plan) => plan.price_rupees > 0))
 
   const toggle = (subscription: Subscription) => {
     setSelected((current) => {
@@ -108,7 +115,7 @@ export function SubscriptionManager({ providerType }: SubscriptionManagerProps) 
         <p className="text-sm text-ink-500">{t('You have not requested a subscription yet.')}</p>
       )}
 
-      <PaymentInstructions subscriptions={pendingPaidPlans} isAfterRequest />
+      <PaymentInstructions subscriptions={pendingPaidPlans} />
 
       {catalogLoading ? (
         <Skeleton className="h-32 rounded-xl" />
@@ -162,7 +169,10 @@ export function SubscriptionManager({ providerType }: SubscriptionManagerProps) 
               )
             })}
           </div>
-          <PaymentInstructions subscriptions={catalog.filter((plan) => selected.includes(plan.id))} />
+          {showPaymentPreview && <PaymentInstructions subscriptions={selectedPlans} preview />}
+          {selectedPlans.length > 0 && !hasPaidSelection && (
+            <p className="text-sm text-ink-600">{t('No payment required')}</p>
+          )}
           <Button
             onClick={submit}
             disabled={selected.length === 0 || requestSubscriptions.isPending}

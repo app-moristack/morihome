@@ -163,7 +163,6 @@ The app is at <http://localhost:8000>.
 | `GEOCODER_COUNTRY_CODE` | ISO code to bias results (`mu`). |
 | `MORIHOME_DEFAULT_RADIUS_KM` | Radius pre-selected in the search module (default 10). |
 | `MORIHOME_MAX_RADIUS_KM` | Hard cap enforced by validation (default 50). |
-| `MORIHOME_REVIEW_ON_SENSITIVE_EDIT` | When true, editing identity/location/services returns an approved profile to review. |
 | `MORIHOME_WHATSAPP_TEMPLATE` | Prefilled message. Supports `:app` and `:service`. |
 | `MORIHOME_SUPPORT_EMAIL` / `_WHATSAPP` | Shown in the footer and contact page. |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Used by `AdminSeeder`. Leave the password blank to have one generated and printed. |

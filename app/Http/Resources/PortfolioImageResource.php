@@ -11,6 +11,7 @@ class PortfolioImageResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'service_category_id' => $this->service_category_id,
             'url' => $this->url(),
             'caption' => $this->caption,
             'width' => $this->width,

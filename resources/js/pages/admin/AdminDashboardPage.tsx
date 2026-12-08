@@ -1,3 +1,4 @@
+import { SelectControl } from '@/components/ui/SelectControl'
 import { categoryLabel } from '@/i18n/labels'
 import { t, getFormatLocale } from '@/i18n'
 import { useLocale } from '@/hooks/useLocale'
@@ -187,7 +188,7 @@ export default function AdminDashboardPage() {
         </div>
         <label className="admin-period">
           <CalendarDays size={17} aria-hidden />
-          <select
+          <SelectControl
             aria-label={t('Dashboard period')}
             value={days}
             onChange={(event) => setParams({ days: event.target.value })}
@@ -195,7 +196,7 @@ export default function AdminDashboardPage() {
             <option value={7}>{t('Last 7 days')}</option>
             <option value={30}>{t('Last 30 days')}</option>
             <option value={90}>{t('Last 90 days')}</option>
-          </select>
+          </SelectControl>
         </label>
       </div>
       <div className="admin-metrics">

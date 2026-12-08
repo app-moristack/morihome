@@ -1,6 +1,7 @@
 import { t } from '@/i18n'
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import { ProviderSubpageLayout } from '@/components/dashboard/ProviderSubpageLayout'
 import { RootLayout } from '@/components/layout/RootLayout'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { RequireAdmin, RequireProvider } from '@/components/layout/RouteGuards'
@@ -147,38 +148,40 @@ export function App() {
               </Suspense>
             }
           />
-          <Route
-            path="profile"
-            element={
-              <Suspense fallback={<Spinner />}>
-                <ProviderProfileEditPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="portfolio"
-            element={
-              <Suspense fallback={<Spinner />}>
-                <ProviderPortfolioPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="security"
-            element={
-              <Suspense fallback={<Spinner />}>
-                <ProviderSecurityPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="properties"
-            element={
-              <Suspense fallback={<Spinner label={t('Loading properties')} />}>
-                <ProviderPropertiesPage />
-              </Suspense>
-            }
-          />
+          <Route element={<ProviderSubpageLayout />}>
+            <Route
+              path="profile"
+              element={
+                <Suspense fallback={<Spinner />}>
+                  <ProviderProfileEditPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="portfolio"
+              element={
+                <Suspense fallback={<Spinner />}>
+                  <ProviderPortfolioPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="security"
+              element={
+                <Suspense fallback={<Spinner />}>
+                  <ProviderSecurityPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="properties"
+              element={
+                <Suspense fallback={<Spinner label={t('Loading properties')} />}>
+                  <ProviderPropertiesPage />
+                </Suspense>
+              }
+            />
+          </Route>
         </Route>
 
         <Route path="admin" element={<RequireAdmin />}>

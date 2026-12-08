@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api\V1\Provider;
 
 use App\Actions\Properties\CreatePropertyListing;
+use App\Actions\Subscriptions\RestoreSubscribedContent;
 use App\Enums\SubscriptionCategory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePropertyListingRequest;
 use App\Http\Resources\PropertyListingResource;
+use App\Models\PropertyListing;
 use App\Support\SubscriptionEntitlements;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,10 +26,7 @@ class PropertyListingsController extends Controller
         $limits = collect([SubscriptionCategory::Rental, SubscriptionCategory::Sales])
             ->mapWithKeys(function (SubscriptionCategory $category) use ($provider, $entitlements): array {
                 $membership = $entitlements->activeFor($provider->user, $category);
-                $used = $provider->propertyListings()
-                    ->where('purpose', $category->value)
-                    ->whereIn('status', ['draft', 'published'])
-                    ->count();
+                $used = $membership === null ? 0 : $provider->propertyListings()->usingSlots($membership)->count();
 
                 return [$category->value => $membership === null ? null : [
                     'plan' => $membership->subscription->name,
@@ -39,6 +38,13 @@ class PropertyListingsController extends Controller
             });
 
         return PropertyListingResource::collection($listings)->additional(['meta' => ['limits' => $limits]]);
+    }
+
+    public function reactivate(Request $request, PropertyListing $propertyListing, RestoreSubscribedContent $restore): PropertyListingResource
+    {
+        abort_unless($propertyListing->provider_id === $request->user()->provider->id, 403);
+
+        return new PropertyListingResource($restore->handle($propertyListing)->load(['images', 'membership.subscription']));
     }
 
     public function store(

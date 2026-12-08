@@ -6,9 +6,11 @@ use App\Enums\ApprovalStatus;
 use App\Models\Provider;
 use App\Models\ServiceCategory;
 use App\Models\Subscription;
+use App\Models\SubscriptionUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\FakeImage;
 use Tests\TestCase;
 
@@ -115,16 +117,17 @@ class ProviderDashboardTest extends TestCase
         $this->loginAs($provider->user)->postJson('/api/v1/provider/profile/submit')->assertForbidden();
     }
 
-    public function test_editing_a_sensitive_field_sends_an_approved_provider_back_to_review(): void
+    public function test_editing_profile_details_does_not_unpublish_an_approved_provider(): void
     {
         $provider = $this->completeDraft(approved: true);
 
         $this->loginAs($provider->user)
-            ->putJson('/api/v1/provider/profile', ['address' => '99 New Road, Curepipe'])
+            ->putJson('/api/v1/provider/profile', ['address' => '99 New Road, Curepipe', 'locality' => 'Curepipe'])
             ->assertOk()
-            ->assertJsonPath('data.approval_status', 'pending');
+            ->assertJsonPath('data.approval_status', 'approved');
 
-        $this->getJson('/api/v1/providers/'.$provider->slug)->assertNotFound();
+        $this->getJson('/api/v1/providers/'.$provider->slug)->assertOk()->assertJsonPath('data.locality', 'Curepipe');
+        $this->assertDatabaseCount('provider_moderation_events', 0);
     }
 
     public function test_editing_a_cosmetic_field_leaves_an_approved_provider_public(): void
@@ -139,17 +142,21 @@ class ProviderDashboardTest extends TestCase
         $this->getJson('/api/v1/providers/'.$provider->slug)->assertOk();
     }
 
-    public function test_a_re_review_records_which_fields_changed(): void
+    public function test_the_migration_restores_automatic_rechecks_and_preserves_first_time_reviews(): void
     {
-        $provider = $this->completeDraft(approved: true);
+        $previouslyApproved = Provider::factory()->pending()->create(['is_active' => true]);
+        $previouslyApproved->moderationEvents()->create([
+            'action' => 'sent_back_to_review',
+            'from_status' => 'approved',
+            'to_status' => 'pending',
+        ]);
+        $newProvider = Provider::factory()->pending()->create();
 
-        $this->loginAs($provider->user)
-            ->putJson('/api/v1/provider/profile', ['locality' => 'Curepipe'])
-            ->assertOk();
+        $migration = require database_path('migrations/2026_12_08_125000_restore_profiles_pending_automatic_rechecks.php');
+        $migration->up();
 
-        $event = $provider->moderationEvents()->firstOrFail();
-
-        $this->assertContains('locality', $event->changed_fields);
+        $this->assertSame(ApprovalStatus::Approved, $previouslyApproved->refresh()->approval_status);
+        $this->assertSame(ApprovalStatus::Pending, $newProvider->refresh()->approval_status);
     }
 
     public function test_a_provider_can_replace_its_service_categories(): void
@@ -166,20 +173,63 @@ class ProviderDashboardTest extends TestCase
         $this->assertSame([$electrician->id], $provider->serviceCategories()->pluck('service_categories.id')->all());
     }
 
-    public function test_a_provider_can_upload_a_portfolio_image(): void
+    #[TestWith(['services-free', 1])]
+    #[TestWith(['services-plus', 5])]
+    #[TestWith(['services-pro', 5])]
+    public function test_service_photo_uploads_use_the_package_limit_for_each_service(string $slug, int $limit): void
     {
         Storage::fake('public');
-        $provider = $this->completeDraft();
+        $provider = $this->completeDraft(approved: true);
+        $membership = SubscriptionUser::create([
+            'user_id' => $provider->user_id,
+            'subscription_id' => Subscription::where('slug', $slug)->firstOrFail()->id,
+            'starts_at' => now()->subDay(),
+            'ends_at' => now()->addMonth(),
+        ]);
+        $plumber = ServiceCategory::where('slug', 'plumber')->firstOrFail();
+        $electrician = ServiceCategory::where('slug', 'electrician')->firstOrFail();
+        $provider->serviceCategories()->updateExistingPivot($plumber->id, ['subscription_user_id' => $membership->id]);
+        for ($count = 1; $count < $limit; $count++) {
+            $provider->portfolioImages()->create([
+                'service_category_id' => $plumber->id,
+                'path' => 'portfolio/existing-'.$count.'.webp',
+                'sort_order' => $count * 10,
+            ]);
+        }
 
         $this->loginAs($provider->user)->postJson('/api/v1/provider/portfolio', [
             'image' => FakeImage::upload('job.png', 1200, 800),
+            'service_category_id' => $plumber->id,
             'caption' => 'Bathroom refit',
-        ])->assertCreated()->assertJsonPath('data.caption', 'Bathroom refit');
+        ])->assertCreated()->assertJsonPath('data.caption', 'Bathroom refit')
+            ->assertJsonPath('data.service_category_id', $plumber->id);
 
-        $this->assertDatabaseCount('provider_portfolio_images', 1);
-        $photo = $provider->portfolioImages()->firstOrFail();
+        $photo = $provider->portfolioImages()->where('caption', 'Bathroom refit')->firstOrFail();
         $this->assertStringEndsWith('.webp', $photo->path);
         $this->assertSame('image/webp', Storage::disk('public')->mimeType($photo->path));
+
+        $this->postJson('/api/v1/provider/portfolio', [
+            'image' => FakeImage::upload('extra.png', 1200, 800),
+            'service_category_id' => $plumber->id,
+        ])->assertUnprocessable()->assertJsonValidationErrors('image');
+        $this->getJson('/api/v1/providers/'.$provider->slug)->assertOk()->assertJsonCount($limit, 'data.portfolio_images');
+
+        $this->postJson('/api/v1/provider/portfolio', [
+            'image' => FakeImage::upload('electrical.png', 1200, 800),
+            'service_category_id' => $electrician->id,
+        ])->assertUnprocessable()->assertJsonValidationErrors('service_category_id');
+
+        if ($limit > 1) {
+            $provider->serviceCategories()->attach($electrician->id, ['subscription_user_id' => $membership->id]);
+            $this->postJson('/api/v1/provider/portfolio', [
+                'image' => FakeImage::upload('electrical.png', 1200, 800),
+                'service_category_id' => $electrician->id,
+            ])->assertCreated();
+        }
+
+        $membership->update(['ends_at' => now()->subSecond()]);
+        $this->getJson('/api/v1/providers/'.$provider->slug)->assertOk()->assertJsonCount(0, 'data.portfolio_images');
+        $this->assertSame($limit, $provider->portfolioImages()->where('service_category_id', $plumber->id)->count());
     }
 
     public function test_a_non_image_upload_is_rejected(): void

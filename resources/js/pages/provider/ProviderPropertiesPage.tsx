@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import {
   useCreatePropertyListing,
   usePropertyListings,
+  useReactivatePropertyListing,
   useUploadPropertyImage,
 } from '@/hooks/useProviderQueries'
 import { useToast } from '@/hooks/useToast'
@@ -58,6 +59,7 @@ function ListingPhotos({ listing }: { listing: PropertyListing }) {
   const upload = useUploadPropertyImage()
   const { showToast } = useToast()
   const atLimit = listing.images.length >= listing.photo_limit
+  const isInactive = listing.is_publicly_listed === false
 
   return (
     <div className="mt-4 border-t border-ink-100 pt-4">
@@ -83,12 +85,18 @@ function ListingPhotos({ listing }: { listing: PropertyListing }) {
         className={`mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm font-semibold ${atLimit ? 'cursor-not-allowed border-ink-100 text-ink-400' : 'cursor-pointer border-ink-200 text-ink-800 hover:border-brand-400'}`}
       >
         <Camera className="size-4" aria-hidden />
-        {atLimit ? t('Photo limit reached') : upload.isPending ? t('Uploading...') : t('Add photo')}
+        {isInactive
+          ? t('Reactivate the listing to add photos')
+          : atLimit
+            ? t('Photo limit reached')
+            : upload.isPending
+              ? t('Uploading...')
+              : t('Add photo')}
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="sr-only"
-          disabled={atLimit || upload.isPending}
+          disabled={isInactive || atLimit || upload.isPending}
           onChange={(event) => {
             const file = event.target.files?.[0]
             if (!file) return
@@ -112,6 +120,7 @@ export default function ProviderPropertiesPage() {
   useLocale()
   const { data, isLoading, isError } = usePropertyListings()
   const createListing = useCreatePropertyListing()
+  const reactivate = useReactivatePropertyListing()
   const { showToast } = useToast()
   const [form, setForm] = useState<FormState>(INITIAL_FORM)
   const [formError, setFormError] = useState<string>()
@@ -341,6 +350,7 @@ export default function ProviderPropertiesPage() {
           </fieldset>
           <div className="sm:col-span-2">
             <AddressAutocomplete
+              label={t('Property address')}
               value={form.address}
               onChange={(address) => setForm((current) => ({ ...current, address }))}
               onResolve={resolveLocation}
@@ -383,7 +393,11 @@ export default function ProviderPropertiesPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-bold">{listing.title}</h3>
-                      <Badge>{enumLabel(listing.status)}</Badge>
+                      <Badge>
+                        {listing.status === 'published' && listing.is_publicly_listed === false
+                          ? t('Inactive')
+                          : enumLabel(listing.status)}
+                      </Badge>
                     </div>
                     <p className="mt-1 text-sm text-ink-500">
                       {listing.purpose === 'rental' ? t('For rent') : t('For sale')} {'· Rs'}{' '}
@@ -391,6 +405,29 @@ export default function ProviderPropertiesPage() {
                     </p>
                   </div>
                 </div>
+                {listing.status === 'published' && listing.is_publicly_listed === false && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="mt-3"
+                    disabled={!limits[listing.purpose]?.remaining || reactivate.isPending}
+                    isLoading={reactivate.isPending && reactivate.variables === listing.slug}
+                    onClick={() =>
+                      reactivate.mutate(listing.slug, {
+                        onSuccess: () => showToast(t('Property listing reactivated.'), 'success'),
+                        onError: (error) =>
+                          showToast(
+                            error instanceof ApiError
+                              ? error.message
+                              : t('Could not reactivate the listing.'),
+                            'error',
+                          ),
+                      })
+                    }
+                  >
+                    {t('Reactivate listing')}
+                  </Button>
+                )}
                 <ListingPhotos listing={listing} />
               </li>
             ))}

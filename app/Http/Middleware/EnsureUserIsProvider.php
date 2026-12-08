@@ -15,6 +15,10 @@ class EnsureUserIsProvider
             throw new AccessDeniedHttpException(__('auth.provider_only'));
         }
 
+        if ($request->user()->needsEmailVerification()) {
+            throw new AccessDeniedHttpException(__('auth.verify_email_first'));
+        }
+
         return $next($request);
     }
 }

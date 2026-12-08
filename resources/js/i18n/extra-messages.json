@@ -1,5 +1,146 @@
 {
-  "Choose plan": ["Choisir cette offre", "Swazir sa plan-la"],
+  "How to pay": ["Comment payer", "Kouma peyé"],
+  "Selected plan total:": ["Total des offres sélectionnées :", "Total bann plan swazir :"],
+  "Submit your subscription request first, then use the amount shown on the saved request.": [
+    "Envoyez d’abord votre demande d’abonnement, puis payez le montant indiqué sur la demande enregistrée.",
+    "Avoy ou demann labonnman avan, apre pey montan ki paret lor demann anrezistre."
+  ],
+  "Property address": ["Adresse du bien", "Ladres propriyete"],
+  "No matching options.": ["Aucune option correspondante.", "Okenn opsion pa koresponn."],
+  "Back to dashboard": ["Retour au tableau de bord", "Retourn lor tablo-de-bor"],
+  "Search services": ["Rechercher des services", "Rod bann servis"],
+  "e.g. Plumber": ["Par ex. plombier", "Par exanp plonbie"],
+  "Matching services": ["Services correspondants", "Bann servis ki koresponn"],
+  "Selected services": ["Services sélectionnés", "Bann servis swazir"],
+  "Remove {service}": ["Retirer {service}", "Retir {service}"],
+  "Could not load services.": ["Impossible de charger les services.", "Pa finn kapav sarz bann servis."],
+  "No matching services.": ["Aucun service ne correspond à la recherche.", "Okenn servis pa koresponn."],
+  "Add “{area}”": ["Ajouter « {area} »", "Azout « {area} »"],
+  "Search for a town or village": ["Rechercher une ville ou un village", "Rod enn lavil ouswa enn vilaz"],
+  "Matching service areas": ["Zones desservies correspondantes", "Bann rezion ki koresponn"],
+  "Selected service areas": ["Zones desservies sélectionnées", "Bann rezion swazir"],
+  "Remove {area}": ["Retirer {area}", "Retir {area}"],
+  "Could not load service areas.": [
+    "Impossible de charger les zones desservies.",
+    "Pa finn kapav sarz bann rezion."
+  ],
+  "No matching service areas.": ["Aucune zone ne correspond à la recherche.", "Okenn rezion pa koresponn."],
+  "You can select up to {count} areas.": [
+    "Vous pouvez sélectionner jusqu’à {count} zones.",
+    "Ou kapav swazir ziska {count} rezion."
+  ],
+  "Choose later": ["Choisir plus tard", "Swazir plitar"],
+  "You can choose your plans now or later. Payment is handled from your dashboard after you sign in.": [
+    "Vous pouvez choisir vos offres maintenant ou plus tard. Le paiement se fait depuis votre tableau de bord après connexion.",
+    "Ou kapav swazir ou bann plan asterla ouswa plitar. Ou fer peyman depi ou tablo-de-bor apre koneksion."
+  ],
+  "Your profile has been created.": ["Votre profil a été créé.", "Finn kree ou profil."],
+  "Create your profile in four steps. You can choose an offer later.": [
+    "Créez votre profil en quatre étapes. Vous pourrez choisir une offre plus tard.",
+    "Kree ou profil an kat letap. Ou kapav swazir enn lof plitar."
+  ],
+  "Service for portfolio photos": ["Service associé aux photos", "Servis asosie avek foto"],
+  "Select a service": ["Sélectionnez un service", "Swazir enn servis"],
+  "General portfolio": ["Portfolio général", "Portfolio zeneral"],
+  "{count} of {limit} photos for this service": [
+    "{count} photos sur {limit} pour ce service",
+    "{count} foto lor {limit} pou sa servis-la"
+  ],
+  "Choose a service covered by your current Services package.": [
+    "Choisissez un service couvert par votre offre Services actuelle.",
+    "Swazir enn servis ki ou plan Servis aktiel kouver."
+  ],
+  "Add photos of completed work for this service.": [
+    "Ajoutez des photos de vos réalisations pour ce service.",
+    "Azout foto bann travay terminn pou sa servis-la."
+  ],
+  "Enter 8 digits starting with 5, for example 57654231.": [
+    "Saisissez 8 chiffres commençant par 5, par exemple 57654231.",
+    "Met 8 sif ki koumans par 5, par exanp 57654231."
+  ],
+  "We’ll send a link to verify your email address.": [
+    "Nous vous enverrons un lien pour vérifier votre adresse e-mail.",
+    "Nou pou avoy ou enn lien pou verifie ou ladres imel."
+  ],
+  "Verify your email address": ["Vérifiez votre adresse e-mail", "Verifie ou ladres imel"],
+  "Open the verification link we sent to {email} to access your dashboard.": [
+    "Ouvrez le lien de vérification envoyé à {email} pour accéder à votre tableau de bord.",
+    "Ouver lien verifikasion ki nou finn avoy lor {email} pou ou akse ou tablo-de-bor."
+  ],
+  "A new verification link has been sent.": [
+    "Un nouveau lien de vérification a été envoyé.",
+    "Finn avoy enn nouvo lien verifikasion."
+  ],
+  "Could not send a verification link. Try again in a few minutes.": [
+    "Impossible d’envoyer le lien de vérification. Réessayez dans quelques minutes.",
+    "Pa finn kapav avoy lien verifikasion. Reesey dan de-trwa minit."
+  ],
+  "Resend verification email": ["Renvoyer l’e-mail de vérification", "Reavoy imel verifikasion"],
+  "New accounts require a verified email address. An email address or phone number, including a WhatsApp number, may only be associated with one account.": [
+    "Les nouveaux comptes nécessitent une adresse e-mail vérifiée. Une adresse e-mail ou un numéro de téléphone, y compris un numéro WhatsApp, ne peut être associé qu’à un seul compte.",
+    "Bann nouvo kont bizin enn ladres imel verifie. Enn ladres imel ouswa enn nimero telefonn, inklian nimero WhatsApp, kapav asosie avek enn sel kont."
+  ],
+  "Subscription eligibility, expiry and reactivation": [
+    "Éligibilité, expiration et réactivation des abonnements",
+    "Elizibilite, expirasion ek reaktivasion bann labonnman"
+  ],
+  "Individuals can choose Free, Plus or Pro. Agencies can choose Plus or Pro. You can hold one current plan per category: Services, Rental or Sales.": [
+    "Les particuliers peuvent choisir une offre Gratuite, Plus ou Pro. Les agences peuvent choisir Plus ou Pro. Vous pouvez avoir une offre en cours par catégorie : Services, Location ou Vente.",
+    "Bann endividi kapav swazir Gratis, Plus ouswa Pro. Bann lazans kapav swazir Plus ouswa Pro. Ou kapav ena enn plan an kour par kategori: Servis, Lokasion ouswa Lavant."
+  ],
+  "When a subscription ends, its services or property listings are hidden from the public and remain saved in your account.": [
+    "À la fin d’un abonnement, les services ou annonces immobilières associés ne sont plus visibles du public et restent enregistrés dans votre compte.",
+    "Kan enn labonnman fini, bann servis ouswa lanons propriyete asosie nepli vizib pou piblik ek zot res anrezistre dan ou kont."
+  ],
+  "To reactivate content from a paid plan, activate a paid plan in the same category. You can choose which saved items to reactivate up to the new plan’s limit, including when you switch to a lower paid plan. For example, if you move from Services Pro with ten active services to Services Plus with five, you can reactivate five of your ten saved services. The others stay inactive.": [
+    "Pour réactiver le contenu d’une offre payante, activez une offre payante dans la même catégorie. Vous pouvez choisir les éléments à réactiver dans la limite de votre nouvelle offre, même si vous passez à une offre payante inférieure. Par exemple, si vous passez de Services Pro avec dix services actifs à Services Plus avec cinq, vous pouvez réactiver cinq de vos dix services enregistrés. Les autres restent inactifs.",
+    "Pou reaktiv konteni enn plan peyan, aktiv enn plan peyan dan mem kategori. Ou kapav swazir ki eleman anrezistre pou reaktive ziska limit nouvo plan, mem si ou pas lor enn plan peyan inferyer. Par exanp, si ou pas depi Services Pro avek dis servis aktif pou Services Plus avek sink, ou kapav reaktiv sink parmi ou dis servis anrezistre. Bann lezot res inaktif."
+  ],
+  "Choose Free, Plus or Pro. Select one plan per category.": [
+    "Choisissez Gratuit, Plus ou Pro, à raison d’une offre par catégorie.",
+    "Swazir Gratis, Plus ouswa Pro. Swazir enn plan par kategori."
+  ],
+  "Choose the plans you need and get discovered across Mauritius.": [
+    "Choisissez les offres adaptées à vos besoins et faites-vous connaître dans toute l’île Maurice.",
+    "Swazir bann plan ki ou bizin ek fer ou konn partou dan Moris."
+  ],
+  "Plans for individuals": ["Offres pour les particuliers", "Plan pou bann endividi"],
+  "Paid subscriptions": ["Abonnements payants", "Labonnman peyan"],
+  "Individuals & Businesses": ["Particuliers et entreprises", "Bann endividi ek konpani"],
+  "Inactive services": ["Services inactifs", "Servis inaktif"],
+  "Select the saved services you want to reactivate, up to your active plan limit.": [
+    "Sélectionnez les services enregistrés à réactiver, dans la limite de votre offre active.",
+    "Swazir bann servis anrezistre ki ou anvi reaktive ziska limit ou plan aktif."
+  ],
+  "Reactivate listing": ["Réactiver l’annonce", "Reaktiv lanons"],
+  "Reactivate the listing to add photos": [
+    "Réactivez l’annonce pour ajouter des photos",
+    "Reaktiv lanons pou azout foto"
+  ],
+  "Property listing reactivated.": ["Annonce immobilière réactivée.", "Lanons propriyete reaktive."],
+  "Could not reactivate the listing.": [
+    "Impossible de réactiver l’annonce.",
+    "Pa finn kapav reaktiv lanons."
+  ],
+  "Requested amount": ["Montant à la demande", "Montan kan finn fer demann"],
+  "Subscription packages": ["Offres d’abonnement", "Plan labonnman"],
+  "Package to edit": ["Offre à modifier", "Plan pou modifie"],
+  "Select a package": ["Sélectionnez une offre", "Swazir enn plan"],
+  "Package name": ["Nom de l’offre", "Nom plan"],
+  "Subscription duration (months)": ["Durée de l’abonnement (mois)", "Dire labonnman (mwa)"],
+  "Active item limit": ["Limite de services ou d’annonces actifs", "Limit servis ouswa lanons aktif"],
+  "Photos per item": ["Photos par service ou par bien", "Foto par servis ouswa par bien"],
+  "Listing duration (months)": ["Durée de l’annonce (mois)", "Dire lanons (mwa)"],
+  "Featured placement": ["Mise en avant", "Met an avan"],
+  "Package updated.": ["Offre mise à jour.", "Plan finn met azour."],
+  "Could not update the package.": ["Impossible de mettre à jour l’offre.", "Pa finn kapav met plan azour."],
+  "Could not load subscription packages.": [
+    "Impossible de charger les offres d’abonnement.",
+    "Pa finn kapav sarz bann plan labonnman."
+  ],
+  "Save package": ["Enregistrer l’offre", "Anrezistre plan"],
+  "View our subscriptions": ["Voir nos abonnements", "Get nou bann labonnman"],
+  "Join now": ["Inscrivez-vous maintenant", "Insrir asterla"],
   "Choose a Services plan to add services to your profile.": [
     "Choisissez une offre Services pour ajouter des services à votre profil.",
     "Swazir enn plan Services pou azout bann servis lor ou profil."
@@ -116,6 +257,7 @@
   "{count} active services": ["{count} services actifs", "{count} servis aktif"],
   "{count} active listing": ["{count} annonce active", "{count} lanons aktif"],
   "{count} active listings": ["{count} annonces actives", "{count} lanons aktif"],
+  "1 photo per service": ["1 photo par service", "1 foto par servis"],
   "{count} photos per service": ["{count} photos par service", "{count} foto par servis"],
   "{count} photos per property": ["{count} photos par bien", "{count} foto par propriyete"],
   "{count}-month listing duration": ["Annonce valable {count} mois", "Lanons valab {count} mwa"],

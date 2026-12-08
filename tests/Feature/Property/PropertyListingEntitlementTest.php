@@ -3,11 +3,13 @@
 namespace Tests\Feature\Property;
 
 use App\Enums\ProviderType;
+use App\Models\PropertyListing;
 use App\Models\Provider;
 use App\Models\Subscription;
 use App\Models\SubscriptionUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\FakeImage;
 use Tests\TestCase;
 
@@ -38,6 +40,37 @@ class PropertyListingEntitlementTest extends TestCase
         $this->assertDatabaseCount('property_listings', 3);
     }
 
+    #[TestWith(['rental'])]
+    #[TestWith(['sales'])]
+    public function test_a_lower_paid_property_plan_can_only_reactivate_listings_up_to_its_limit(string $category): void
+    {
+        $provider = Provider::factory()->ofType(ProviderType::Individual)->create();
+        $old = $this->activate($provider, $category.'-pro');
+        $listings = PropertyListing::factory()->count(4)->create([
+            'provider_id' => $provider->id,
+            'subscription_user_id' => $old->id,
+            'purpose' => $category,
+            'status' => 'published',
+        ]);
+        $old->update(['ends_at' => now()->subSecond()]);
+
+        $this->getJson('/api/v1/properties/search?purpose='.$category)->assertOk()->assertJsonCount(0, 'data');
+        $this->loginAs($provider->user)->postJson('/api/v1/provider/property-listings/'.$listings[0]->slug.'/reactivate')
+            ->assertUnprocessable()->assertJsonValidationErrors('purpose');
+
+        $current = $this->activate($provider, $category.'-plus');
+        foreach ($listings->slice(1) as $listing) {
+            $this->postJson('/api/v1/provider/property-listings/'.$listing->slug.'/reactivate')
+                ->assertOk()->assertJsonPath('data.is_publicly_listed', true);
+        }
+
+        $this->postJson('/api/v1/provider/property-listings/'.$listings[0]->slug.'/reactivate')
+            ->assertUnprocessable()->assertJsonValidationErrors('purpose');
+        $this->assertSame(3, PropertyListing::where('subscription_user_id', $current->id)->count());
+        $this->assertSame($old->id, $listings[0]->refresh()->subscription_user_id);
+        $this->getJson('/api/v1/properties/search?purpose='.$category)->assertOk()->assertJsonCount(3, 'data');
+    }
+
     public function test_listing_creation_requires_an_active_matching_subscription(): void
     {
         $provider = Provider::factory()->ofType(ProviderType::Agency)->create();
@@ -51,13 +84,19 @@ class PropertyListingEntitlementTest extends TestCase
         $this->assertDatabaseCount('property_listings', 0);
     }
 
-    public function test_sales_plus_allows_ten_photos_and_rejects_the_eleventh(): void
+    #[TestWith(['rental-free', 'rental', 3])]
+    #[TestWith(['rental-plus', 'rental', 10])]
+    #[TestWith(['rental-pro', 'rental', 15])]
+    #[TestWith(['sales-free', 'sales', 3])]
+    #[TestWith(['sales-plus', 'sales', 10])]
+    #[TestWith(['sales-pro', 'sales', 15])]
+    public function test_property_photo_uploads_and_public_galleries_respect_package_limits(string $slug, string $category, int $limit): void
     {
         Storage::fake('public');
-        $provider = Provider::factory()->ofType(ProviderType::Agency)->create();
-        $membership = $this->activate($provider, 'sales-plus');
+        $provider = Provider::factory()->approved()->create();
+        $membership = $this->activate($provider, $slug);
         $listing = $provider->propertyListings()->make([
-            'purpose' => 'sales',
+            'purpose' => $category,
             'property_type' => 'house',
             'title' => 'Photo limit test property',
             'description' => 'A sufficiently detailed description for the test property listing.',
@@ -70,30 +109,35 @@ class PropertyListingEntitlementTest extends TestCase
         $listing->forceFill([
             'subscription_user_id' => $membership->id,
             'slug' => 'photo-limit-test-property',
-            'status' => 'draft',
+            'status' => 'published',
         ])->save();
         $listing->images()->createMany(array_map(
             fn (int $number): array => [
                 'path' => 'property-listings/existing-'.$number.'.webp',
                 'sort_order' => $number * 10,
             ],
-            range(1, 9),
+            range(1, $limit - 1),
         ));
 
         $this->loginAs($provider->user)
             ->postJson('/api/v1/provider/property-listings/'.$listing->slug.'/images', [
-                'image' => FakeImage::upload('tenth.png', 1200, 800),
+                'image' => FakeImage::upload('allowed.png', 1200, 800),
             ])
             ->assertCreated();
 
         $this->loginAs($provider->user)
             ->postJson('/api/v1/provider/property-listings/'.$listing->slug.'/images', [
-                'image' => FakeImage::upload('eleventh.png', 1200, 800),
+                'image' => FakeImage::upload('extra.png', 1200, 800),
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('image');
 
-        $this->assertDatabaseCount('property_listing_images', 10);
+        $this->assertDatabaseCount('property_listing_images', $limit);
+        $listing->images()->create(['path' => 'property-listings/preserved.webp', 'sort_order' => 1000]);
+        $this->getJson('/api/v1/properties/'.$listing->slug)
+            ->assertOk()->assertJsonCount($limit, 'data.images');
+        $this->getJson('/api/v1/provider/property-listings')
+            ->assertOk()->assertJsonCount($limit + 1, 'data.0.images');
     }
 
     public function test_public_search_returns_only_properties_with_a_current_subscription(): void

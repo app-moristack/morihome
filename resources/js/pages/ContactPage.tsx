@@ -1,3 +1,4 @@
+import { SelectControl } from '@/components/ui/SelectControl'
 import { t } from '@/i18n'
 import { useLocale } from '@/hooks/useLocale'
 import {
@@ -190,13 +191,13 @@ export default function ContactPage() {
             <FieldIcon>
               <ListFilter aria-hidden />
             </FieldIcon>
-            <select name="subject" defaultValue="General question" required>
-              <option>{t('General question')}</option>
-              <option>{t('Professional registration')}</option>
-              <option>{t('Profile or listing support')}</option>
-              <option>{t('Report a concern')}</option>
-              <option>{t('Partnership enquiry')}</option>
-            </select>
+            <SelectControl aria-label={t('Subject')} name="subject" defaultValue="General question" required>
+              <option value="General question">{t('General question')}</option>
+              <option value="Professional registration">{t('Professional registration')}</option>
+              <option value="Profile or listing support">{t('Profile or listing support')}</option>
+              <option value="Report a concern">{t('Report a concern')}</option>
+              <option value="Partnership enquiry">{t('Partnership enquiry')}</option>
+            </SelectControl>
           </label>
           <label className="contact-message-field">
             <span className="sr-only">{t('Your message')}</span>

@@ -95,7 +95,7 @@ class PageMetaResolver
             ->where('slug', $slug)
             ->where('approval_status', ApprovalStatus::Approved->value)
             ->where('is_active', true)
-            ->with('serviceCategories:id,name,slug')
+            ->with('publicServiceCategories:id,name,slug')
             ->first();
 
         if ($provider === null) {
@@ -107,7 +107,7 @@ class PageMetaResolver
             );
         }
 
-        $services = $provider->serviceCategories->pluck('name')
+        $services = $provider->publicServiceCategories->pluck('name')
             ->map(fn (string $name): string => __($name))
             ->implode(', ');
         $description = Str::limit(

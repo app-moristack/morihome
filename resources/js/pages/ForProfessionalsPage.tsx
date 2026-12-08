@@ -14,7 +14,7 @@ import {
   Users,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { PlanCarousel } from '@/components/subscriptions/PlanCarousel'
+import { SubscriptionPlans } from '@/components/subscriptions/SubscriptionPlans'
 import heroImage from '../../images/Grow your business with MoriHome.webp'
 
 const WHY_JOIN = [
@@ -75,7 +75,7 @@ export default function ForProfessionalsPage() {
         </div>
       </section>
 
-      <PlanCarousel />
+      <SubscriptionPlans />
 
       <section className="pro-payment-strip">
         <div className="container-page">

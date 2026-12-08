@@ -2,6 +2,7 @@
 
 namespace App\Actions\Providers;
 
+use App\Enums\SubscriptionTier;
 use App\Models\Provider;
 use App\Models\ServiceCategory;
 use App\Support\SubscriptionEntitlements;
@@ -16,7 +17,8 @@ class SyncProviderServiceCategories
     {
         $normalized = $this->normalize($categories);
 
-        $limit = $this->entitlements->serviceSelectionLimit($provider->user);
+        $membership = $this->entitlements->forServiceSelection($provider->user, lockForUpdate: true);
+        $limit = $membership?->subscription->active_item_limit ?? 0;
         if (count($normalized) > $limit) {
             throw ValidationException::withMessages([
                 'service_categories' => __('messages.service_selection_limit', ['limit' => $limit]),
@@ -33,7 +35,32 @@ class SyncProviderServiceCategories
             throw new UnprocessableEntityHttpException(__('provider.unknown_service_category'));
         }
 
-        $provider->serviceCategories()->sync($normalized);
+        $existing = $provider->serviceCategories()->get()->keyBy('id');
+        $currentId = $membership?->id;
+        $paidMembershipIds = $currentId !== null && $membership->subscription->tier === SubscriptionTier::Free
+            ? $provider->user->subscriptions()->where('tier', '!=', SubscriptionTier::Free->value)
+                ->pluck('subscription_user.id')->all()
+            : [];
+
+        foreach ($normalized as $id => &$attributes) {
+            $previous = $existing->get($id)?->pivot;
+            if (in_array($previous?->subscription_user_id, $paidMembershipIds, true)) {
+                throw ValidationException::withMessages([
+                    'service_categories' => __('messages.paid_reactivation_required'),
+                ]);
+            }
+
+            $attributes['specialty'] ??= $previous?->specialty;
+            $attributes['subscription_user_id'] = $currentId;
+        }
+        unset($attributes);
+
+        $remove = $existing->filter(fn (ServiceCategory $category): bool => ($category->pivot->subscription_user_id === null || $category->pivot->subscription_user_id === $currentId)
+            && ! array_key_exists($category->id, $normalized)
+        )->keys()->all();
+
+        $provider->serviceCategories()->syncWithoutDetaching($normalized);
+        $provider->serviceCategories()->detach($remove);
     }
 
     private function normalize(array $categories): array

@@ -9,6 +9,7 @@ use App\Models\ServiceCategory;
 use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -24,7 +25,7 @@ class CriticalPathTest extends TestCase
         $registration = $this->postJson('/api/v1/register', [
             'provider_type' => 'individual',
             'name' => 'Dev Plombier',
-            'phone' => '5765 4321',
+            'phone' => '57654321',
             'password' => 'Str0ng-Passw0rd!',
             'password_confirmation' => 'Str0ng-Passw0rd!',
             'description' => 'Emergency plumbing across Port Louis.',
@@ -40,6 +41,15 @@ class CriticalPathTest extends TestCase
 
         $slug = $registration->json('data.provider.slug');
         $provider = Provider::where('slug', $slug)->firstOrFail();
+
+        $this->get(URL::temporarySignedRoute('verification.verify', now()->addHour(), [
+            'id' => $provider->user_id,
+            'hash' => sha1($provider->user->email),
+        ]))->assertRedirect('/dashboard');
+        $provider->refresh()->user->subscriptions()->updateExistingPivot($servicesSubscription->id, [
+            'starts_at' => now()->subDay(),
+            'ends_at' => now()->addMonths(6),
+        ]);
 
         $this->assertSame('pending', $this->submitForReview($provider));
         $this->assertSearchFindsNothing();

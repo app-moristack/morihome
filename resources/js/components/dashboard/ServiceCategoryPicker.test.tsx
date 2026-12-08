@@ -14,17 +14,26 @@ vi.mock('@/hooks/useSearchQueries', () => ({
   }),
 }))
 
-function Example() {
+function Example({ max = 2 }: { max?: number }) {
   const [ids, setIds] = useState<number[]>([])
-  return <ServiceCategoryPicker selectedIds={ids} onChange={setIds} max={1} />
+  return <ServiceCategoryPicker selectedIds={ids} onChange={setIds} max={max} />
 }
 
-it('blocks additions at the plan limit and allows removing a selection', async () => {
+it('finds services by text, selects several, and allows removing a selection at the plan limit', async () => {
+  const user = userEvent.setup()
   renderWithProviders(<Example />)
-  await userEvent.click(screen.getByRole('button', { name: 'Plumber' }))
-  expect(screen.getByRole('button', { name: 'Electrician' })).toBeDisabled()
-  await userEvent.click(screen.getByRole('button', { name: 'Plumber' }))
-  expect(screen.getByRole('button', { name: 'Electrician' })).toBeEnabled()
-  await userEvent.click(screen.getByRole('button', { name: 'Electrician' }))
-  expect(screen.getByRole('button', { name: 'Electrician' })).toHaveAttribute('aria-pressed', 'true')
+  const search = screen.getByRole('searchbox', { name: 'Search services' })
+
+  await user.type(search, 'plumb')
+  expect(screen.queryByRole('button', { name: 'Electrician' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Plumber' }))
+  expect(screen.getByRole('button', { name: 'Remove Plumber' })).toBeVisible()
+
+  await user.type(search, 'elect{Enter}')
+  expect(screen.getByRole('button', { name: 'Remove Electrician' })).toBeVisible()
+  expect(search).toBeDisabled()
+
+  await user.click(screen.getByRole('button', { name: 'Remove Plumber' }))
+  expect(search).toBeEnabled()
+  expect(screen.queryByRole('button', { name: 'Remove Plumber' })).not.toBeInTheDocument()
 })

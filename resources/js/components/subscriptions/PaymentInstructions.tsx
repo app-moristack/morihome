@@ -1,46 +1,49 @@
 import { t, getFormatLocale } from '@/i18n'
 import { useLocale } from '@/hooks/useLocale'
-import { CircleCheck, MessageCircle, Smartphone } from 'lucide-react'
+import { Check, MessageCircle, Smartphone } from 'lucide-react'
 import type { Subscription } from '@/types/api'
 
 const PAYMENT_NUMBER = '+23057079335'
 
 type PaymentInstructionsProps = {
   subscriptions: Subscription[]
-  isAfterRequest?: boolean
+  preview?: boolean
 }
 
-export function PaymentInstructions({ subscriptions, isAfterRequest = false }: PaymentInstructionsProps) {
+export function PaymentInstructions({ subscriptions, preview = false }: PaymentInstructionsProps) {
   useLocale()
-  const total = subscriptions.reduce((sum, subscription) => sum + subscription.price_rupees, 0)
+  const total = subscriptions.reduce(
+    (sum, subscription) =>
+      sum +
+      (preview
+        ? subscription.price_rupees
+        : (subscription.membership?.requested_price_rupees ?? subscription.price_rupees)),
+    0,
+  )
 
-  if (subscriptions.length === 0) return null
-
-  if (total === 0) {
-    return (
-      <div className="rounded-xl border border-success/30 bg-green-50 p-4 text-sm text-ink-700">
-        <strong className="flex items-center gap-2 text-ink-900">
-          <CircleCheck className="size-5 text-success" aria-hidden /> {t('No payment required')}
-        </strong>
-        <p className="mt-1">{t('Your free subscription request will await admin approval.')}</p>
-      </div>
-    )
-  }
+  if (!preview && total === 0) return null
 
   return (
     <section
       className="rounded-xl border border-brand-300 bg-brand-50 p-4"
-      aria-label={t('Payment procedure')}
+      aria-label={t(preview ? 'How to pay' : 'Payment procedure')}
     >
       <h3 className="font-bold text-ink-900">
-        {isAfterRequest
-          ? t('Complete payment to activate your request')
-          : t('Payment after account creation')}
+        {t(preview ? 'How to pay' : 'Complete payment to activate your request')}
       </h3>
-      <p className="mt-1 text-sm text-ink-600">
-        {t('Total:')} <strong className="text-ink-900">Rs {total.toLocaleString(getFormatLocale())}</strong>
-      </p>
+      {total > 0 && (
+        <p className="mt-1 text-sm text-ink-600">
+          {t(preview ? 'Selected plan total:' : 'Total:')}{' '}
+          <strong className="text-ink-900">Rs {total.toLocaleString(getFormatLocale())}</strong>
+        </p>
+      )}
       <ol className="mt-3 grid gap-3 text-sm text-ink-700">
+        {preview && (
+          <li className="flex gap-3">
+            <Check className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
+            {t('Submit your subscription request first, then use the amount shown on the saved request.')}
+          </li>
+        )}
         <li className="flex gap-3">
           <Smartphone className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
           <span>
@@ -63,7 +66,7 @@ export function PaymentInstructions({ subscriptions, isAfterRequest = false }: P
             >
               {PAYMENT_NUMBER}
             </a>
-            .
+            . {t('Include your account email and the services and plans you requested in the message.')}
           </span>
         </li>
       </ol>

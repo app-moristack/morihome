@@ -18,6 +18,7 @@ class SubscriptionUser extends Pivot
         'ends_at',
         'approved_by',
         'approved_at',
+        'requested_price_rupees',
     ];
 
     protected function casts(): array
@@ -26,6 +27,7 @@ class SubscriptionUser extends Pivot
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'approved_at' => 'datetime',
+            'requested_price_rupees' => 'integer',
         ];
     }
 

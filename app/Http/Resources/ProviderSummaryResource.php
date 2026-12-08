@@ -32,7 +32,7 @@ class ProviderSummaryResource extends JsonResource
                 fn () => round((float) $this->distance_km, 1),
             ),
             'whatsapp_number' => $this->whatsappNumber()?->whatsappDigits(),
-            'service_categories' => ServiceCategoryTagResource::collection($this->whenLoaded('serviceCategories')),
+            'service_categories' => ServiceCategoryTagResource::collection($this->whenLoaded('publicServiceCategories')),
         ];
     }
 }

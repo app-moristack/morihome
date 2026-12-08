@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'verify_email_first' => 'Verify your email address before using the provider dashboard.',
 
     /*
     |--------------------------------------------------------------------------

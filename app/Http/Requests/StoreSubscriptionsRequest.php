@@ -48,20 +48,9 @@ class StoreSubscriptionsRequest extends FormRequest
                     );
                 }
 
-                $isIndividual = $this->user()->provider->provider_type === ProviderType::Individual;
-                $hasIneligiblePlan = $subscriptions->contains(
-                    fn (Subscription $subscription): bool => $isIndividual
-                        ? $subscription->tier !== SubscriptionTier::Free
-                        : $subscription->tier === SubscriptionTier::Free,
-                );
-
-                if ($hasIneligiblePlan) {
-                    $validator->errors()->add(
-                        'subscription_ids',
-                        $isIndividual
-                            ? __('messages.individual_free')
-                            : __('messages.agency_paid'),
-                    );
+                if ($this->user()->provider->provider_type === ProviderType::Agency
+                    && $subscriptions->contains(fn (Subscription $subscription): bool => $subscription->tier === SubscriptionTier::Free)) {
+                    $validator->errors()->add('subscription_ids', __('messages.agency_paid'));
                 }
 
                 $unavailableCategories = SubscriptionUser::query()

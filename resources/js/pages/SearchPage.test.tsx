@@ -117,7 +117,10 @@ describe('SearchPage', () => {
     renderWithProviders(<SearchPage />, { route: '/search' })
     const form = screen.getByRole('search')
     await screen.findByRole('button', { name: 'Plumber' })
-    await userEvent.selectOptions(within(form).getByLabelText('What do you need?'), '7')
+    await userEvent.selectOptions(
+      within(form).getByLabelText('What do you need?', { selector: 'select' }),
+      '7',
+    )
     await userEvent.click(within(form).getByRole('button', { name: 'Search' }))
 
     expect((await screen.findAllByRole('link', { name: 'Local Plumber' }))[0]).toBeInTheDocument()
@@ -126,8 +129,10 @@ describe('SearchPage', () => {
       sort: 'recommended',
       page: 1,
     })
-    expect(within(screen.getByRole('search')).getByLabelText('Search radius')).toBeDisabled()
-    expect(screen.getByRole('option', { name: 'Nearest first' })).toBeDisabled()
+    expect(
+      within(screen.getByRole('search')).getByLabelText('Search radius', { selector: 'select' }),
+    ).toBeDisabled()
+    expect(screen.getByText('Nearest first', { selector: 'option' })).toBeDisabled()
   })
 
   it('shows category-specific guidance when a search without location has no results', async () => {
@@ -195,7 +200,10 @@ describe('SearchPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Filters' }))
     const dialog = screen.getByRole('dialog', { name: 'Search filters' })
-    await userEvent.selectOptions(within(dialog).getByLabelText('Filter by service category'), '7')
+    await userEvent.selectOptions(
+      within(dialog).getByLabelText('Filter by service category', { selector: 'select' }),
+      '7',
+    )
     await userEvent.click(within(dialog).getByLabelText('Verified profiles only'))
 
     const route = screen.getByLabelText('Current route').textContent ?? ''

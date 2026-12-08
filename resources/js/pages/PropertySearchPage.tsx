@@ -1,3 +1,4 @@
+import { SelectControl } from '@/components/ui/SelectControl'
 import { enumLabel } from '@/i18n/labels'
 import { t, getFormatLocale } from '@/i18n'
 import { useLocale } from '@/hooks/useLocale'
@@ -160,7 +161,8 @@ export default function PropertySearchPage() {
                 <label htmlFor="property-sort" className="text-xs text-ink-500">
                   {t('Sort by')}
                 </label>
-                <select
+                <SelectControl
+                  wrapperClassName="min-w-36"
                   id="property-sort"
                   value={params.sort}
                   onChange={(event) => {
@@ -174,7 +176,7 @@ export default function PropertySearchPage() {
                   <option value="newest">{t('Most recent')}</option>
                   <option value="price_asc">{t('Price: low to high')}</option>
                   <option value="price_desc">{t('Price: high to low')}</option>
-                </select>
+                </SelectControl>
               </div>
               <div className="flex rounded-lg bg-ink-50 p-1" aria-label={t('Results view')}>
                 {(
@@ -213,7 +215,13 @@ export default function PropertySearchPage() {
                 <PropertyMap properties={data.data} />
               </Suspense>
             ) : data?.data.length ? (
-              <ul className={resultsView === 'list' ? 'grid gap-5' : 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'}>
+              <ul
+                className={
+                  resultsView === 'list'
+                    ? 'grid gap-5'
+                    : 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'
+                }
+              >
                 {data.data.map((listing) => {
                   const whatsapp = listing.provider?.whatsapp_phone ?? listing.provider?.phone
                   return (

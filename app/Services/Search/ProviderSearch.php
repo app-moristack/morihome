@@ -21,9 +21,10 @@ class ProviderSearch
     {
         $query = Provider::query()
             ->select('providers.*')
-            ->with(['serviceCategories:id,name,slug,icon'])
+            ->with(['publicServiceCategories:id,name,slug,icon'])
             ->where('approval_status', ApprovalStatus::Approved->value)
-            ->where('is_active', true);
+            ->where('is_active', true)
+            ->where(fn ($providers) => $providers->doesntHave('serviceCategories')->orHas('publicServiceCategories'));
 
         if ($criteria->coordinates !== null) {
             $this->constrainToBoundingBox($query, $criteria->coordinates, $criteria->radiusKm);
@@ -65,7 +66,7 @@ class ProviderSearch
     private function applyFilters(Builder $query, SearchCriteria $criteria): void
     {
         $query->when($criteria->serviceCategoryId, fn (Builder $builder, int $categoryId) => $builder
-            ->whereHas('serviceCategories', fn (Builder $categories) => $categories
+            ->whereHas('publicServiceCategories', fn (Builder $categories) => $categories
                 ->where('service_categories.id', $categoryId)));
 
         $query->when($criteria->providerTypes, fn (Builder $builder, array $types) => $builder

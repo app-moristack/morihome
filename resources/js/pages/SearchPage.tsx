@@ -1,3 +1,4 @@
+import { SelectControl } from '@/components/ui/SelectControl'
 import { t } from '@/i18n'
 import { useLocale } from '@/hooks/useLocale'
 import {
@@ -104,7 +105,8 @@ export function SearchPage() {
               <label htmlFor="search-sort" className="text-xs text-ink-500">
                 {t('Sort by')}
               </label>
-              <select
+              <SelectControl
+                wrapperClassName="min-w-36"
                 id="search-sort"
                 value={hasLocation ? state.sort : 'recommended'}
                 onChange={(event) =>
@@ -116,7 +118,7 @@ export function SearchPage() {
                 <option value="distance" disabled={!hasLocation}>
                   {t('Nearest first')}
                 </option>
-              </select>
+              </SelectControl>
               <div className="flex rounded-lg bg-ink-50 p-1" aria-label={t('Results view')}>
                 <button
                   type="button"

@@ -1,14 +1,17 @@
 import { t } from '@/i18n'
+import { categoryLabel } from '@/i18n/labels'
 import { useLocale } from '@/hooks/useLocale'
 import { ArrowDown, ArrowUp, ImagePlus, Images, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { ApiError } from '@/api/client'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/Button'
+import { SelectField } from '@/components/ui/Field'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'
 import {
   useDeletePortfolioImage,
+  useOwnProfile,
   usePortfolio,
   useReorderPortfolio,
   useUploadPortfolioImage,
@@ -16,21 +19,37 @@ import {
 import { compressImage } from '@/lib/compressImage'
 import { useToast } from '@/hooks/useToast'
 
-const MAX_IMAGES = 20
 const UPLOAD_MAX_DIMENSION = 1600
 
 export default function ProviderPortfolioPage() {
   useLocale()
   const fileInput = useRef<HTMLInputElement>(null)
   const [isUploading, setIsUploading] = useState(false)
-  const { data: images = [], isLoading } = usePortfolio()
+  const { data: portfolio = [], isLoading } = usePortfolio()
+  const { data: profile } = useOwnProfile()
+  const provider = profile?.data
+  const services = provider?.service_categories ?? []
+  const eligible = provider?.selected_service_ids ?? []
+  const serviceIds = new Set(services.map((service) => service.id))
+  const otherPhotos = portfolio.filter((image) => !serviceIds.has(image.service_category_id ?? 0))
+  const [selection, setSelection] = useState<string>()
+  const defaultService = eligible[0] ?? services[0]?.id
+  const selected =
+    selection ?? (defaultService ? String(defaultService) : otherPhotos.length ? 'unassigned' : '')
+  const categoryId = Number(selected)
+  const images =
+    selected === 'unassigned'
+      ? otherPhotos
+      : portfolio.filter((image) => image.service_category_id === categoryId)
+  const limit = eligible.includes(categoryId) ? (provider?.service_photo_limit ?? 0) : 0
+  const canUpload = !isLoading && limit > images.length
   const uploadImage = useUploadPortfolioImage()
   const deleteImage = useDeletePortfolioImage()
   const reorder = useReorderPortfolio()
   const { showToast } = useToast()
 
   const handleFiles = async (files: FileList | null) => {
-    if (!files || files.length === 0) {
+    if (!canUpload || !files || files.length === 0) {
       return
     }
 
@@ -39,11 +58,11 @@ export default function ProviderPortfolioPage() {
     for (const file of Array.from(files)) {
       try {
         const optimised = await compressImage(file, UPLOAD_MAX_DIMENSION)
-        await uploadImage.mutateAsync({ file: optimised })
+        await uploadImage.mutateAsync({ file: optimised, serviceCategoryId: categoryId })
       } catch (error) {
         showToast(
           error instanceof ApiError
-            ? (error.firstErrorFor('image') ?? error.message)
+            ? (error.firstErrorFor('image') ?? error.firstErrorFor('service_category_id') ?? error.message)
             : t('Could not upload {name}.', { name: file.name }),
           'error',
         )
@@ -59,19 +78,17 @@ export default function ProviderPortfolioPage() {
   }
 
   const move = (index: number, direction: -1 | 1) => {
-    const target = index + direction
+    const current = images[index]
+    const target = images[index + direction]
+    if (!current || !target) return
 
-    if (target < 0 || target >= images.length) {
-      return
-    }
-
-    const ordered = [...images]
-    const [moved] = ordered.splice(index, 1)
-
-    if (moved) {
-      ordered.splice(target, 0, moved)
-      reorder.mutate(ordered.map((image) => image.id))
-    }
+    reorder.mutate(
+      portfolio.map((image) => {
+        if (image.id === current.id) return target.id
+        if (image.id === target.id) return current.id
+        return image.id
+      }),
+    )
   }
 
   return (
@@ -85,7 +102,7 @@ export default function ProviderPortfolioPage() {
         action={
           <Button
             isLoading={isUploading}
-            disabled={images.length >= MAX_IMAGES}
+            disabled={!canUpload}
             onClick={() => fileInput.current?.click()}
             leadingIcon={<ImagePlus className="size-4" />}
           >
@@ -98,15 +115,38 @@ export default function ProviderPortfolioPage() {
         ref={fileInput}
         type="file"
         multiple
+        disabled={!canUpload || isUploading}
         accept="image/jpeg,image/png,image/webp"
         className="sr-only"
         onChange={(event) => handleFiles(event.target.files)}
         aria-label={t('Upload portfolio photos')}
       />
 
-      <p className="mt-3 text-sm text-ink-500">
-        {images.length} {t('of')} {MAX_IMAGES} {t('photos. Photos are resized on your device before upload.')}
-      </p>
+      <SelectField
+        label="Service for portfolio photos"
+        value={selected}
+        disabled={isUploading}
+        onChange={(event) => setSelection(event.target.value)}
+      >
+        <option value="">{t('Select a service')}</option>
+        {services.map((service) => (
+          <option key={service.id} value={service.id}>
+            {categoryLabel(service.name)}
+          </option>
+        ))}
+        {otherPhotos.length > 0 && <option value="unassigned">{t('General portfolio')}</option>}
+      </SelectField>
+      {limit > 0 ? (
+        <p className="mt-3 text-sm text-ink-500">
+          {t('{count} of {limit} photos for this service', { count: images.length, limit })}
+        </p>
+      ) : (
+        selected !== 'unassigned' && (
+          <p className="mt-3 text-sm text-ink-500">
+            {t('Choose a service covered by your current Services package.')}
+          </p>
+        )
+      )}
 
       <div className="mt-6">
         {isLoading ? (
@@ -119,11 +159,10 @@ export default function ProviderPortfolioPage() {
           <EmptyState
             icon={<Images className="size-6" aria-hidden />}
             title={t('No photos yet')}
-            description={t(
-              'Add a few pictures of jobs you have completed. Three to six good photos is plenty.',
-            )}
+            description={t('Add photos of completed work for this service.')}
             action={
               <Button
+                disabled={!canUpload || isUploading}
                 onClick={() => fileInput.current?.click()}
                 leadingIcon={<ImagePlus className="size-4" />}
               >

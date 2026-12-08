@@ -19,11 +19,33 @@ const NAV_LINKS = [
   { to: '/contact', label: 'Contact' },
 ]
 
+const PROVIDER_LINKS = [
+  { to: '/dashboard', label: 'My dashboard' },
+  { to: '/dashboard/profile', label: 'Edit your profile' },
+  { to: '/dashboard/portfolio', label: 'Your portfolio' },
+  { to: '/dashboard/properties', label: 'Your properties' },
+  { to: '/dashboard/security', label: 'Security' },
+  { to: '/', label: 'View Website' },
+]
+
 export function Header() {
   useLocale()
-  const { isAuthenticated, isAdmin, isProvider, logout } = useAuth()
+  const { isAuthenticated, isAdmin, isProvider, user, logout } = useAuth()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const location = useLocation()
+  const inProviderWorkspace =
+    isProvider && (location.pathname === '/dashboard' || location.pathname.startsWith('/dashboard/'))
+  const providerLinks = user?.needs_email_verification
+    ? PROVIDER_LINKS.filter(({ to }) => to === '/dashboard' || to === '/')
+    : PROVIDER_LINKS
+  const mainLinks = inProviderWorkspace
+    ? providerLinks
+    : NAV_LINKS.filter(({ to }) => !isAuthenticated || to !== '/for-professionals')
+  const mobileLinks = [
+    ...mainLinks,
+    ...(isProvider && !inProviderWorkspace ? [{ to: '/dashboard', label: 'My dashboard' }] : []),
+    ...(isAdmin ? [{ to: '/admin', label: 'Admin' }] : []),
+  ]
   const [menuPathname, setMenuPathname] = useState(location.pathname)
   const navigate = useNavigate()
   const { showToast } = useToast()
@@ -35,6 +57,7 @@ export function Header() {
 
   const handleLogout = async () => {
     await logout()
+    setIsMenuOpen(false)
     showToast('You have been signed out.', 'success')
     navigate('/')
   }
@@ -48,11 +71,11 @@ export function Header() {
         <Brand />
 
         <nav className="hidden items-center gap-1 xl:flex" aria-label={t('Main')}>
-          {NAV_LINKS.map((link) => (
+          {mainLinks.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
-              end={link.to === '/'}
+              end={link.to === '/' || link.to === '/dashboard'}
               className={({ isActive }) =>
                 cn(
                   'rounded-pill px-2 py-3 text-xs font-medium whitespace-nowrap transition-colors xl:px-3 xl:text-sm',
@@ -76,7 +99,7 @@ export function Header() {
               {t('Admin')}
             </Button>
           ) : null}
-          {isProvider ? (
+          {isProvider && !inProviderWorkspace ? (
             <Button
               size="sm"
               variant="ghost"
@@ -133,10 +156,12 @@ export function Header() {
           className="animate-rise border-t border-ink-100 bg-surface xl:hidden"
         >
           <div className="container-page flex flex-col gap-1 py-3">
-            {NAV_LINKS.map((link) => (
+            {mobileLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
+                end={link.to === '/' || link.to === '/dashboard'}
+                onClick={() => setIsMenuOpen(false)}
                 className={({ isActive }) =>
                   cn(
                     'flex min-h-12 items-center rounded-xl px-3 text-base font-semibold',
@@ -147,23 +172,6 @@ export function Header() {
                 {t(link.label)}
               </NavLink>
             ))}
-
-            {isProvider ? (
-              <NavLink
-                to="/dashboard"
-                className="flex min-h-12 items-center rounded-xl px-3 font-semibold text-ink-700"
-              >
-                {t('My dashboard')}
-              </NavLink>
-            ) : null}
-            {isAdmin ? (
-              <NavLink
-                to="/admin"
-                className="flex min-h-12 items-center rounded-xl px-3 font-semibold text-ink-700"
-              >
-                {t('Admin')}
-              </NavLink>
-            ) : null}
 
             <div className="mt-2">
               {isAuthenticated ? (

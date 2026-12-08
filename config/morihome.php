@@ -17,10 +17,6 @@ return [
         'max_per_page' => 50,
     ],
 
-    'moderation' => [
-        'review_on_sensitive_edit' => (bool) env('MORIHOME_REVIEW_ON_SENSITIVE_EDIT', true),
-    ],
-
     'whatsapp' => [
         'message_template' => env(
             'MORIHOME_WHATSAPP_TEMPLATE',
@@ -33,6 +29,5 @@ return [
         'min_dimension' => 200,
         'max_dimension' => 6000,
         'mime_types' => ['image/jpeg', 'image/png', 'image/webp'],
-        'max_portfolio_images' => 20,
     ],
 ];

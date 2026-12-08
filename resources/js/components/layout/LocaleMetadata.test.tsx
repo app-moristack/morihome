@@ -32,7 +32,7 @@ it('updates French search and sharing metadata when the visitor changes language
     </>,
     { route: '/properties' },
   )
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Change language' }), 'fr')
+  await userEvent.selectOptions(screen.getByLabelText('Change language', { selector: 'select' }), 'fr')
 
   expect(document.title).toBe('Immobilier à Maurice : location et vente — MoriHome')
   expect(document.querySelector('meta[property="og:title"]')).toHaveAttribute('content', document.title)

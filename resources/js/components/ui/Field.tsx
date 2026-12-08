@@ -8,6 +8,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react'
 import { cn } from '@/lib/cn'
+import { SelectControl } from './SelectControl'
 
 const CONTROL_CLASSES =
   'w-full rounded-xl border border-ink-200 bg-surface px-3.5 py-3 text-base text-ink-900 ' +
@@ -135,25 +136,16 @@ export function SelectField({ label, error, hint, isRequired, id, children, ...p
 
   return (
     <FieldShell label={t(label)} htmlFor={fieldId} error={error} hint={hint} isRequired={isRequired}>
-      <select
+      <SelectControl
         {...props}
         id={fieldId}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
-        className={cn(
-          CONTROL_CLASSES,
-          'form-select min-w-0 appearance-none overflow-hidden text-ellipsis whitespace-nowrap bg-no-repeat pr-8',
-          props.className,
-        )}
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F6368' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
-          backgroundPosition: 'right 0.85rem center',
-          backgroundSize: '1.1rem',
-        }}
+        aria-required={isRequired || props.required || undefined}
+        aria-describedby={error ? fieldId + '-error' : hint ? fieldId + '-hint' : undefined}
+        className={cn(CONTROL_CLASSES, 'min-w-0', props.className)}
       >
         {children}
-      </select>
+      </SelectControl>
     </FieldShell>
   )
 }
